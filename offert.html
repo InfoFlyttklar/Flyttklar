@@ -277,27 +277,19 @@
         const dy = mouseY - cy;
         const dist = Math.hypot(dx, dy);
 
-        const radius = 150;
+        const radius = 180;
         if (dist < radius && dist > 8) {
-          const force = Math.pow((radius - dist) / radius, 2) * 0.25;
+          const force = Math.pow((radius - dist) / radius, 1.6) * 0.6;
           const angle = Math.atan2(dy, dx);
           s.vx -= Math.cos(angle) * force;
           s.vy -= Math.sin(angle) * force;
         }
 
-        s.vx *= 0.95;
-        s.vy *= 0.95;
-        s.vx += -s.x * 0.01;
-        s.vy += -s.y * 0.01;
+        s.vx *= 0.97;
+        s.vy *= 0.97;
         s.x += s.vx;
         s.y += s.vy;
 
-        const max = 70;
-        const mag = Math.hypot(s.x, s.y);
-        if (mag > max) {
-          s.x = (s.x / mag) * max;
-          s.y = (s.y / mag) * max;
-        }
 
         // Apply as margin so it composes with the animation transform
         box.style.marginLeft = s.x.toFixed(1) + 'px';
