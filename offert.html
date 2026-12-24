@@ -157,11 +157,12 @@
         </div>
       </div>
 
-      <!-- Price placeholder (you can fill later) -->
+      <!-- Calculated price -->
       <div class="glass rounded-2xl p-6 text-center mb-8">
-        <div class="text-sm text-gray-400 mb-1">Fast pris</div>
-        <div class="text-3xl font-bold text-cyan-400">Beräknas</div>
-        <div class="text-xs text-gray-500 mt-2">Vi återkommer med exakt pris inom kort</div>
+        <div class="text-sm text-gray-400 mb-1">Fast pris <span class="text-xs">(inkl. moms efter RUT)</span></div>
+        <div id="price-total" class="text-4xl font-bold text-cyan-400">–</div>
+        <div id="price-details" class="text-sm text-gray-400 mt-3"></div>
+        <div id="price-ob" class="hidden text-xs text-amber-400 mt-2">Helg / röd dag · +50% OB</div>
       </div>
 
       <!-- Actions -->
@@ -233,6 +234,17 @@
       if (data.message) {
         document.getElementById('message-wrap').classList.remove('hidden');
         document.getElementById('message').textContent = data.message;
+      }
+
+      // Price
+      if (data.price) {
+        const p = data.price;
+        document.getElementById('price-total').textContent = p.total.toLocaleString('sv-SE') + ' kr';
+        document.getElementById('price-details').innerHTML =
+          p.movers + ' flyttare · ' + p.trucks + ' lastbil' + (p.trucks > 1 ? 'ar' : '') +
+          ' · ca ' + p.totalHours + ' timmar<br>' +
+          '<span class="text-xs text-gray-500">' + p.cubics + ' m³ · körtid ca ' + p.driveMinutes + ' min</span>';
+        if (p.ob) document.getElementById('price-ob').classList.remove('hidden');
       }
     }
 
