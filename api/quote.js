@@ -27,15 +27,26 @@ export default async function handler(req, res) {
     let toCounty = '';
     try {
       const geo = async (addr) => {
-        const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=' + encodeURIComponent(addr + ', Sweden');
-        const r = await fetch(url, { headers: { 'User-Agent': 'FlyttKlar/1.0' } });
-        const j = await r.json();
-        if (!j || !j[0]) return null;
-        return {
-          lat: j[0].lat,
-          lon: j[0].lon,
-          county: (j[0].address && (j[0].address.county || j[0].address.state)) || ''
-        };
+        try {
+          const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=' + encodeURIComponent(addr + ', Sweden');
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 4000);
+          const r = await fetch(url, { 
+            headers: { 'User-Agent': 'FlyttKlar/1.0 (contact@flyttklar.se)' },
+            signal: controller.signal
+          });
+          clearTimeout(timeout);
+          if (!r.ok) return null;
+          const j = await r.json();
+          if (!j || !j[0]) return null;
+          return {
+            lat: j[0].lat,
+            lon: j[0].lon,
+            county: (j[0].address && (j[0].address.county || j[0].address.state)) || ''
+          };
+        } catch (e) {
+          return null;
+        }
       };
 
       const [a, b, stockholm] = await Promise.all([
@@ -48,26 +59,34 @@ export default async function handler(req, res) {
       if (b) toCounty = b.county || '';
 
       if (a && b) {
-        // First get direct distance From -> To
-        const directUrl = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`;
-        const directRes = await fetch(directUrl);
-        const directJson = await directRes.json();
-        let directKm = 0;
-        let directMin = 30;
-        if (directJson.routes && directJson.routes[0]) {
-          directKm = Math.round(directJson.routes[0].distance / 1000);
-          directMin = Math.round(directJson.routes[0].duration / 60);
-        }
+        const route = async (coords) => {
+          try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5000);
+            const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=false', { signal: controller.signal });
+            clearTimeout(timeout);
+            if (!r.ok) return null;
+            const j = await r.json();
+            if (!j.routes || !j.routes[0]) return null;
+            return {
+              km: Math.round(j.routes[0].distance / 1000),
+              min: Math.round(j.routes[0].duration / 60)
+            };
+          } catch (e) {
+            return null;
+          }
+        };
 
-        // Distance from Stockholm home base to first address
+        // Direct From -> To
+        const direct = await route(a.lon + ',' + a.lat + ';' + b.lon + ',' + b.lat);
+        const directKm = direct ? direct.km : 0;
+        const directMin = direct ? direct.min : 30;
+
+        // Stockholm -> From
         let homeToFromKm = 0;
         if (stockholm) {
-          const homeUrl = `https://router.project-osrm.org/route/v1/driving/${stockholm.lon},${stockholm.lat};${a.lon},${a.lat}?overview=false`;
-          const homeRes = await fetch(homeUrl);
-          const homeJson = await homeRes.json();
-          if (homeJson.routes && homeJson.routes[0]) {
-            homeToFromKm = Math.round(homeJson.routes[0].distance / 1000);
-          }
+          const home = await route(stockholm.lon + ',' + stockholm.lat + ';' + a.lon + ',' + a.lat);
+          if (home) homeToFromKm = home.km;
         }
 
         const homeToFromMil = homeToFromKm / 10;
@@ -75,22 +94,21 @@ export default async function handler(req, res) {
         const needsFullRoute = homeToFromMil >= 50 || directMil >= 50;
 
         if (needsFullRoute && stockholm) {
-          // Full route: Stockholm -> From -> To -> Stockholm
           const coords = [
             stockholm.lon + ',' + stockholm.lat,
             a.lon + ',' + a.lat,
             b.lon + ',' + b.lat,
             stockholm.lon + ',' + stockholm.lat
           ].join(';');
-          const fullUrl = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=false`;
-          const fullRes = await fetch(fullUrl);
-          const fullJson = await fullRes.json();
-          if (fullJson.routes && fullJson.routes[0]) {
-            driveMinutes = Math.round(fullJson.routes[0].duration / 60);
-            distanceKm = Math.round(fullJson.routes[0].distance / 1000);
+          const full = await route(coords);
+          if (full) {
+            driveMinutes = full.min;
+            distanceKm = full.km;
+          } else {
+            driveMinutes = directMin;
+            distanceKm = directKm;
           }
         } else {
-          // Normal job – just the direct route
           driveMinutes = directMin;
           distanceKm = directKm;
         }
