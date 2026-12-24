@@ -45,17 +45,13 @@
     .moving-box {
       position: absolute;
       bottom: -140px;
-      width: 80px;
-      height: 60px;
-      opacity: 0;
+      will-change: transform;
     }
     .moving-box .box-inner {
       width: 100%;
       height: 100%;
       position: relative;
       animation: rise linear infinite;
-      animation-duration: inherit;
-      animation-delay: inherit;
     }
     /* Cardboard packing box body */
     .moving-box .box-body {
@@ -1249,41 +1245,48 @@
     }
 
 
-    // Wrap box contents so mouse transform doesn't fight the rise animation
+    // Prepare boxes: move animation to inner so outer can be translated by mouse
     document.querySelectorAll('.moving-box').forEach(box => {
-      if (!box.querySelector('.box-inner')) {
-        const inner = document.createElement('div');
+      let inner = box.querySelector('.box-inner');
+      if (!inner) {
+        inner = document.createElement('div');
         inner.className = 'box-inner';
         while (box.firstChild) inner.appendChild(box.firstChild);
         box.appendChild(inner);
-        // Move animation to inner
-        const dur = box.style.animationDuration;
-        const del = box.style.animationDelay;
-        inner.style.animationDuration = dur || '';
-        inner.style.animationDelay = del || '';
-        box.style.animation = 'none';
       }
+      // Transfer animation timing
+      const dur = box.style.animationDuration;
+      const del = box.style.animationDelay;
+      if (dur) inner.style.animationDuration = dur;
+      if (del) inner.style.animationDelay = del;
+      box.style.animation = 'none';
     });
 
-    // Gentle mouse repulsion for background boxes
+    // Mouse repulsion using the visible rising element
     const boxes = document.querySelectorAll('.moving-box');
-    let mouseX = -9999, mouseY = -9999;
-    document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
     function updateBoxes() {
       boxes.forEach(box => {
-        const rect = box.getBoundingClientRect();
+        const inner = box.querySelector('.box-inner');
+        if (!inner) return;
+        const rect = inner.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         const dx = mouseX - cx;
         const dy = mouseY - cy;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 240 && dist > 0) {
-          const force = Math.pow((240 - dist) / 240, 1.3);
+        const dist = Math.hypot(dx, dy);
+        const radius = 280;
+        if (dist < radius && dist > 1) {
+          const force = Math.pow((radius - dist) / radius, 1.15);
           const angle = Math.atan2(dy, dx);
-          const push = 80 * force;
+          const push = 100 * force;
           box.style.transform = `translate(${-Math.cos(angle) * push}px, ${-Math.sin(angle) * push}px)`;
         } else {
-          box.style.transform = '';
+          box.style.transform = 'translate(0px, 0px)';
         }
       });
       requestAnimationFrame(updateBoxes);
