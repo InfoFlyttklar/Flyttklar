@@ -37,7 +37,7 @@ export default async function handler(req, res) {
     const volumeMap = {
       few: 'Bara några möbler',
       half: 'Cirka hälften av lägenheten',
-      most: 'Nästan allt / hela lägenheten',
+      most: 'Nästan allt / Allt',
       unsure: 'Vet inte säkert'
     };
     const volumeLabel = volumeMap[data.volume] || data.volume;
@@ -50,50 +50,57 @@ export default async function handler(req, res) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="margin:0; padding:0; background:#0a0f1a; font-family: Inter, system-ui, -apple-system, sans-serif;">
-  <div style="max-width:560px; margin:0 auto; padding:32px 16px;">
+<body style="margin:0; padding:0; background:#070b14; font-family: Inter, system-ui, -apple-system, sans-serif;">
+  <div style="max-width:600px; margin:0 auto; padding:48px 20px 64px;">
     <!-- Header -->
-    <div style="text-align:center; margin-bottom:28px;">
-      <div style="display:inline-flex; align-items:center; gap:10px;">
-        <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#22d3ee,#0891b2); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:18px;">F</div>
-        <span style="font-size:22px; font-weight:700; color:#fff;">Flytt<span style="color:#22d3ee;">Klar</span></span>
+    <div style="text-align:center; margin-bottom:36px;">
+      <div style="display:inline-flex; align-items:center; gap:12px;">
+        <div style="width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#22d3ee,#0891b2); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:20px; box-shadow:0 0 20px rgba(34,211,238,0.4);">F</div>
+        <span style="font-size:24px; font-weight:800; color:#fff; letter-spacing:-0.3px;">Flytt<span style="color:#22d3ee;">Klar</span></span>
       </div>
     </div>
 
-    <!-- Card -->
-    <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(34,211,238,0.2); border-radius:24px; padding:32px 28px; color:#e2e8f0;">
-      <div style="display:inline-block; background:rgba(34,211,238,0.15); color:#67e8f9; font-size:13px; padding:6px 12px; border-radius:999px; margin-bottom:16px;">
-        Din offert är klar
+    <!-- Main card -->
+    <div style="background:linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.03) 100%); border:1px solid rgba(34,211,238,0.25); border-radius:28px; padding:40px 32px; color:#e2e8f0; box-shadow:0 20px 60px rgba(0,0,0,0.4);">
+      <div style="text-align:center; margin-bottom:28px;">
+        <div style="display:inline-block; background:rgba(34,211,238,0.15); color:#67e8f9; font-size:13px; font-weight:600; padding:8px 16px; border-radius:999px; letter-spacing:0.3px;">
+          Din offert är klar
+        </div>
       </div>
-      <h1 style="margin:0 0 12px; font-size:26px; font-weight:800; color:#fff; line-height:1.2;">
+
+      <h1 style="margin:0 0 16px; font-size:32px; font-weight:800; color:#fff; line-height:1.15; text-align:center;">
         Hej ${data.name.split(' ')[0]}!
       </h1>
-      <p style="margin:0 0 24px; color:#94a3b8; line-height:1.6; font-size:15px;">
-        Tack för din förfrågan. Här är en sammanfattning och en länk till din personliga offert.
+      <p style="margin:0 0 32px; color:#94a3b8; line-height:1.7; font-size:16px; text-align:center; max-width:420px; margin-left:auto; margin-right:auto;">
+        Tack för din förfrågan. Vi har sammanställt en personlig offert baserad på dina uppgifter.
       </p>
 
-      <!-- Summary -->
-      <div style="background:rgba(255,255,255,0.04); border-radius:16px; padding:16px 18px; margin-bottom:24px; font-size:14px;">
-        <div style="margin-bottom:8px;"><span style="color:#64748b;">Tjänst:</span> <strong style="color:#fff;">${serviceLabel}</strong></div>
-        <div style="margin-bottom:8px;"><span style="color:#64748b;">Från:</span> <strong style="color:#fff;">${data.from}</strong></div>
-        <div style="margin-bottom:8px;"><span style="color:#64748b;">Till:</span> <strong style="color:#fff;">${data.to}</strong></div>
-        <div style="margin-bottom:8px;"><span style="color:#64748b;">Datum:</span> <strong style="color:#fff;">${data.date || '–'}</strong></div>
-        <div><span style="color:#64748b;">Storlek:</span> <strong style="color:#fff;">${data.kvm || '–'} kvm</strong></div>
+      <!-- Summary card -->
+      <div style="background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06); border-radius:20px; padding:24px; margin-bottom:32px;">
+        <div style="font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px; font-weight:600;">Sammanfattning</div>
+        <table style="width:100%; border-collapse:collapse; font-size:15px;">
+          <tr><td style="padding:10px 0; color:#64748b; width:110px;">Tjänst</td><td style="padding:10px 0; color:#fff; font-weight:600;">${serviceLabel}</td></tr>
+          <tr><td style="padding:10px 0; color:#64748b;">Från</td><td style="padding:10px 0; color:#fff;">${data.from}</td></tr>
+          <tr><td style="padding:10px 0; color:#64748b;">Till</td><td style="padding:10px 0; color:#fff;">${data.to}</td></tr>
+          <tr><td style="padding:10px 0; color:#64748b;">Datum</td><td style="padding:10px 0; color:#fff;">${data.date || '–'}</td></tr>
+          <tr><td style="padding:10px 0; color:#64748b;">Storlek</td><td style="padding:10px 0; color:#fff;">${data.kvm || '–'} kvm</td></tr>
+          <tr><td style="padding:10px 0; color:#64748b;">Omfattning</td><td style="padding:10px 0; color:#fff;">${volumeLabel}</td></tr>
+        </table>
       </div>
 
-      <!-- Button -->
-      <div style="text-align:center; margin:28px 0 8px;">
-        <a href="${offerUrl}" style="display:inline-block; background:linear-gradient(135deg,#06b6d4,#0891b2); color:#fff; text-decoration:none; font-weight:600; font-size:16px; padding:14px 32px; border-radius:999px; box-shadow:0 0 24px rgba(34,211,238,0.35);">
+      <!-- CTA -->
+      <div style="text-align:center; margin:36px 0 12px;">
+        <a href="${offerUrl}" style="display:inline-block; background:linear-gradient(135deg,#06b6d4 0%, #0891b2 100%); color:#fff; text-decoration:none; font-weight:700; font-size:17px; padding:16px 40px; border-radius:999px; box-shadow:0 0 32px rgba(34,211,238,0.45);">
           Se offert →
         </a>
       </div>
-      <p style="text-align:center; font-size:12px; color:#64748b; margin-top:12px;">
-        Länken är personlig för dig.
+      <p style="text-align:center; font-size:13px; color:#64748b; margin:8px 0 0;">
+        Länken är personlig för dig
       </p>
     </div>
 
     <!-- Footer -->
-    <div style="text-align:center; margin-top:28px; font-size:12px; color:#475569;">
+    <div style="text-align:center; margin-top:40px; font-size:13px; color:#475569; line-height:1.6;">
       FlyttKlar · Stockholm<br>
       Du får det här mejlet för att du begärde en offert.
     </div>
