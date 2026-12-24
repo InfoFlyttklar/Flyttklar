@@ -273,6 +273,7 @@
             'Körning: ' + p.breakdown.drive.toLocaleString('sv-SE') + ' kr'
           ];
           if (p.heavyCost) lines.push('Tunga lyft: ' + p.heavyCost.toLocaleString('sv-SE') + ' kr');
+          if (p.mileageCost) lines.push('Milersättning: ' + p.mileageCost.toLocaleString('sv-SE') + ' kr (' + p.distanceMil + ' mil × 40 kr × ' + p.trucks + ' lastbil' + (p.trucks > 1 ? 'ar' : '') + ')');
           if (p.ob) lines.push('OB (helg/röd dag): +50%');
           lines.push('<strong>Totalt: ' + p.total.toLocaleString('sv-SE') + ' kr</strong>');
           spec.innerHTML = lines.map(function(l){ return '<div>' + l + '</div>'; }).join('');
