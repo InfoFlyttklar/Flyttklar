@@ -10,11 +10,29 @@ export const RED_DAYS_2026 = new Set([
   '2026-12-24','2026-12-25','2026-12-26','2026-12-31' // julafton, jul, annandag, nyårsafton
 ]);
 
+// Fixed holidays that are always red / OB (month-day)
+const FIXED_OB = new Set([
+  '01-01', // Nyårsdagen
+  '01-06', // Trettondagen
+  '05-01', // Första maj
+  '06-06', // Nationaldagen
+  '12-24', // Julafton
+  '12-25', // Juldagen
+  '12-26', // Annandag jul
+  '12-31'  // Nyårsafton
+]);
+
 export function isWeekendOrRed(dateStr) {
   if (!dateStr) return false;
   const d = new Date(dateStr + 'T12:00:00');
   const day = d.getDay();
   if (day === 0 || day === 6) return true;
+
+  // Fixed holidays any year
+  const mmdd = dateStr.slice(5); // MM-DD
+  if (FIXED_OB.has(mmdd)) return true;
+
+  // Year-specific movable holidays (Easter, midsummer, etc.)
   return RED_DAYS_2026.has(dateStr);
 }
 
@@ -79,7 +97,7 @@ export function calculatePrice(data, driveMinutes = 30) {
     movers = 4; trucks = 2; hourly = 1200;
   } else {
     if (worstFloor >= 3 || driveMinutes > 15) {
-      movers = 4; trucks = 3; hourly = 1200 + 200;
+      movers = 4; trucks = 3; hourly = 1200 + 300;
     } else {
       movers = 4; trucks = 2; hourly = 1200;
     }
