@@ -1,3 +1,4 @@
+import { calculatePrice } from './price.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -17,6 +18,11 @@ export default async function handler(req, res) {
       created: new Date().toISOString(),
       ...data
     };
+
+    // Estimate drive time (minutes). Later replace with Google Distance Matrix.
+    const driveMinutes = 25;
+    const price = calculatePrice(data, driveMinutes);
+    offerData.price = price;
 
     const token = Buffer.from(JSON.stringify(offerData)).toString('base64url');
 
@@ -85,7 +91,12 @@ export default async function handler(req, res) {
           <tr><td style="padding:10px 0; color:#64748b;">Datum</td><td style="padding:10px 0; color:#fff;">${data.date || '–'}</td></tr>
           <tr><td style="padding:10px 0; color:#64748b;">Storlek</td><td style="padding:10px 0; color:#fff;">${data.kvm || '–'} kvm</td></tr>
           <tr><td style="padding:10px 0; color:#64748b;">Omfattning</td><td style="padding:10px 0; color:#fff;">${volumeLabel}</td></tr>
+          <tr><td style="padding:10px 0; color:#64748b;">Beräknat pris</td><td style="padding:10px 0; color:#22d3ee; font-weight:700; font-size:18px;">${price.total.toLocaleString('sv-SE')} kr</td></tr>
         </table>
+        <div style="margin-top:12px; font-size:12px; color:#64748b;">
+          ${price.movers} flyttare · ${price.trucks} lastbil${price.trucks>1?'ar':''} · ca ${price.totalHours} timmar<br>
+          Inkl. moms efter RUT${price.ob ? ' · Helg/röd dag +50%' : ''}
+        </div>
       </div>
 
       <!-- CTA -->
