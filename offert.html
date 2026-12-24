@@ -260,36 +260,64 @@
 
     loadOffer();
 
-    // Mouse repulsion: measure the visible rising box, move the outer wrapper
+
+    // Free-floating boxes with smooth mouse push
     const boxes = document.querySelectorAll('.moving-box');
-    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+    const state = new Map();
+    boxes.forEach(box => {
+      state.set(box, { x: 0, y: 0, vx: 0, vy: 0 });
+    });
+
+    let mouseX = -9999, mouseY = -9999;
     document.addEventListener('mousemove', (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
     });
+
     function updateBoxes() {
       boxes.forEach(box => {
         const inner = box.querySelector('.box-inner');
         if (!inner) return;
+        const s = state.get(box);
         const rect = inner.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         const dx = mouseX - cx;
         const dy = mouseY - cy;
         const dist = Math.hypot(dx, dy);
-        const radius = 260;
-        if (dist < radius && dist > 1) {
-          const force = Math.pow((radius - dist) / radius, 1.2);
+
+        // Gentle push when mouse is near
+        const radius = 220;
+        if (dist < radius && dist > 8) {
+          const force = (1 - dist / radius) * 1.8;
           const angle = Math.atan2(dy, dx);
-          const push = 90 * force;
-          box.style.transform = `translate(${-Math.cos(angle) * push}px, ${-Math.sin(angle) * push}px)`;
-        } else {
-          box.style.transform = 'translate(0px, 0px)';
+          s.vx -= Math.cos(angle) * force;
+          s.vy -= Math.sin(angle) * force;
         }
+
+        // Soft spring back toward origin + damping
+        s.vx += -s.x * 0.012;
+        s.vy += -s.y * 0.012;
+        s.vx *= 0.92;
+        s.vy *= 0.92;
+
+        s.x += s.vx;
+        s.y += s.vy;
+
+        // Limit how far they can drift
+        const max = 160;
+        const mag = Math.hypot(s.x, s.y);
+        if (mag > max) {
+          s.x = (s.x / mag) * max;
+          s.y = (s.y / mag) * max;
+        }
+
+        box.style.transform = `translate(${s.x}px, ${s.y}px)`;
       });
       requestAnimationFrame(updateBoxes);
     }
     updateBoxes();
+
   </script>
 </div></body>
 </html>
