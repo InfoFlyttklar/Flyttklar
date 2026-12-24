@@ -776,38 +776,78 @@
             </div>
           </div>
 
-          <!-- Bostadstyp, våning, hiss -->
-          <div class="grid sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Bostadstyp *</label>
-              <select name="housing_type" required class="form-input w-full px-4 py-3 rounded-xl text-white">
-                <option value="">Välj</option>
-                <option value="lagenhet">Lägenhet</option>
-                <option value="radhus">Radhus</option>
-                <option value="villa">Villa / Hus</option>
-              </select>
+          <!-- FRÅN: bostadstyp, våning, hiss -->
+          <div class="pt-2">
+            <div class="text-sm font-semibold text-cyan-300 mb-3">Från-adress – detaljer *</div>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Bostadstyp *</label>
+                <select name="from_housing_type" required class="form-input w-full px-4 py-3 rounded-xl text-white">
+                  <option value="">Välj</option>
+                  <option value="lagenhet">Lägenhet</option>
+                  <option value="radhus">Radhus</option>
+                  <option value="villa">Villa / Hus</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Våning *</label>
+                <input type="number" name="from_floor" required min="0" max="30" placeholder="0 = botten" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Hiss *</label>
+                <select name="from_elevator" id="from_elevator" required class="form-input w-full px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize('from')">
+                  <option value="">Välj</option>
+                  <option value="nej">Nej</option>
+                  <option value="ja">Ja</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Våning *</label>
-              <input type="number" name="floor" required min="0" max="30" placeholder="0 = bottenvåning" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Hiss *</label>
-              <select name="elevator" id="elevator" required class="form-input w-full px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize()">
-                <option value="">Välj</option>
-                <option value="nej">Nej</option>
-                <option value="ja">Ja</option>
+            <div id="from-elevator-size-wrap" class="hidden mt-3">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Hiss storlek (från) *</label>
+              <select name="from_elevator_size" id="from_elevator_size" class="form-input w-full px-4 py-3 rounded-xl text-white">
+                <option value="">Välj storlek</option>
+                <option value="liten">Liten</option>
+                <option value="medium">Medium</option>
+                <option value="stor">Stor</option>
               </select>
             </div>
           </div>
-          <div id="elevator-size-wrap" class="hidden">
-            <label class="block text-sm font-medium text-gray-300 mb-2">Hiss storlek *</label>
-            <select name="elevator_size" id="elevator_size" class="form-input w-full px-4 py-3 rounded-xl text-white">
-              <option value="">Välj storlek</option>
-              <option value="liten">Liten</option>
-              <option value="medium">Medium</option>
-              <option value="stor">Stor</option>
-            </select>
+
+          <!-- TILL: bostadstyp, våning, hiss -->
+          <div class="pt-2">
+            <div class="text-sm font-semibold text-cyan-300 mb-3">Till-adress – detaljer *</div>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Bostadstyp *</label>
+                <select name="to_housing_type" required class="form-input w-full px-4 py-3 rounded-xl text-white">
+                  <option value="">Välj</option>
+                  <option value="lagenhet">Lägenhet</option>
+                  <option value="radhus">Radhus</option>
+                  <option value="villa">Villa / Hus</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Våning *</label>
+                <input type="number" name="to_floor" required min="0" max="30" placeholder="0 = botten" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Hiss *</label>
+                <select name="to_elevator" id="to_elevator" required class="form-input w-full px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize('to')">
+                  <option value="">Välj</option>
+                  <option value="nej">Nej</option>
+                  <option value="ja">Ja</option>
+                </select>
+              </div>
+            </div>
+            <div id="to-elevator-size-wrap" class="hidden mt-3">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Hiss storlek (till) *</label>
+              <select name="to_elevator_size" id="to_elevator_size" class="form-input w-full px-4 py-3 rounded-xl text-white">
+                <option value="">Välj storlek</option>
+                <option value="liten">Liten</option>
+                <option value="medium">Medium</option>
+                <option value="stor">Stor</option>
+              </select>
+            </div>
           </div>
 
           <!-- How much is being moved (for accurate pricing) -->
@@ -1146,11 +1186,12 @@
       }
     }
 
-    function toggleElevatorSize() {
-      const sel = document.getElementById('elevator');
-      const wrap = document.getElementById('elevator-size-wrap');
-      const size = document.getElementById('elevator_size');
-      if (sel && sel.value === 'ja') {
+    function toggleElevatorSize(which) {
+      const sel = document.getElementById(which + '_elevator');
+      const wrap = document.getElementById(which + '-elevator-size-wrap');
+      const size = document.getElementById(which + '_elevator_size');
+      if (!sel || !wrap || !size) return;
+      if (sel.value === 'ja') {
         wrap.classList.remove('hidden');
         size.setAttribute('required', 'required');
       } else {
