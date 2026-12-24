@@ -38,9 +38,62 @@
       background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
     }
     .btn-primary:hover { transform: translateY(-1px); }
+    .bg-boxes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .moving-box {
+      position: absolute;
+      bottom: -140px;
+      animation: rise linear infinite;
+      opacity: 0;
+      transition: transform 0.4s ease-out;
+    }
+    .moving-box .box-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(180, 140, 90, 0.45), rgba(140, 100, 60, 0.3));
+      border: 1.5px solid rgba(120, 85, 50, 0.5);
+      border-radius: 3px;
+    }
+    .moving-box .flap-left, .moving-box .flap-right {
+      position: absolute;
+      top: -8px;
+      height: 10px;
+      width: 48%;
+      background: linear-gradient(to bottom, rgba(200, 160, 110, 0.55), rgba(160, 120, 70, 0.35));
+      border: 1px solid rgba(120, 85, 50, 0.4);
+    }
+    .moving-box .flap-left { left: 2%; transform: skewX(-8deg); }
+    .moving-box .flap-right { right: 2%; transform: skewX(8deg); }
+    .moving-box .tape {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px; height: 110%;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.3), transparent);
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) rotate(var(--tilt, 0deg)); opacity: 0; }
+      8% { opacity: 0.6; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-115vh) rotate(var(--tilt, 0deg)); opacity: 0; }
+    }
+    .content-wrap { position: relative; z-index: 1; }
   </style>
 </head>
 <body class="antialiased">
+  <div class="bg-boxes" aria-hidden="true" id="bg-boxes">
+    <div class="moving-box" style="left:8%; width:80px; height:60px; --tilt:-12deg; animation-duration:24s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:25%; width:70px; height:52px; --tilt:8deg; animation-duration:28s; animation-delay:4s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:45%; width:90px; height:68px; --tilt:-6deg; animation-duration:26s; animation-delay:2s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:65%; width:75px; height:56px; --tilt:14deg; animation-duration:30s; animation-delay:6s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:82%; width:85px; height:64px; --tilt:-10deg; animation-duration:25s; animation-delay:1s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+  </div>
+  <div class="content-wrap">
   <div class="max-w-2xl mx-auto px-4 py-12 md:py-16">
     <!-- Header -->
     <div class="flex items-center gap-2 mb-10">
@@ -130,7 +183,7 @@
 
   <script>
     const serviceMap = { flytt: 'Flytthjälp', stadning: 'Flyttstädning', paket: 'Flytt + Städning' };
-    const volumeMap = { few: 'Bara några möbler', half: 'Cirka hälften', most: 'Nästan allt', unsure: 'Vet inte säkert' };
+    const volumeMap = { few: 'Bara några möbler', half: 'Cirka hälften av lägenheten', most: 'Nästan allt / Allt', unsure: 'Vet inte säkert' };
 
     function loadOffer() {
       const params = new URLSearchParams(location.search);
@@ -197,6 +250,27 @@
     }
 
     loadOffer();
+
+    // Gentle mouse repulsion for boxes
+    const boxes = document.querySelectorAll('.moving-box');
+    document.addEventListener('mousemove', (e) => {
+      boxes.forEach(box => {
+        const rect = box.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 180) {
+          const force = (180 - dist) / 180;
+          const angle = Math.atan2(dy, dx);
+          const push = 40 * force;
+          box.style.transform = `translate(${-Math.cos(angle)*push}px, ${-Math.sin(angle)*push}px)`;
+        } else {
+          box.style.transform = '';
+        }
+      });
+    });
   </script>
-</body>
+</div></body>
 </html>
