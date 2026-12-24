@@ -40,7 +40,7 @@ export function isWeekendOrRed(dateStr) {
 // - Base ~2.5–3 min per m³ for loading+unloading with good access
 // - Stairs without elevator: +35–50 min per floor for the load/unload phase
 // - High floors (4–5+) without elevator can add several hours
-export function calculatePrice(data, driveMinutes = 30) {
+export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCounty = '') {
   const kvm = Number(data.kvm) || 0;
   const fromFloor = Number(data.from_floor) || 0;
   const toFloor = Number(data.to_floor) || 0;
@@ -133,7 +133,17 @@ export function calculatePrice(data, driveMinutes = 30) {
   const ob = isWeekendOrRed(data.date);
   if (ob) basePrice *= 1.5;
 
-  const total = Math.round(basePrice + heavyCost);
+  // Milersättning: 40 kr per mil per truck
+  // Only if origin is outside Stockholms län OR distance > 50 mil (500 km)
+  const distanceMil = distanceKm / 10;
+  const outsideStockholm = fromCounty && !fromCounty.toLowerCase().includes('stockholm');
+  const longDistance = distanceMil > 50;
+  let mileageCost = 0;
+  if (outsideStockholm || longDistance) {
+    mileageCost = Math.round(distanceMil * 40 * trucks);
+  }
+
+  const total = Math.round(basePrice + heavyCost + mileageCost);
 
   return {
     cubics,
@@ -145,12 +155,16 @@ export function calculatePrice(data, driveMinutes = 30) {
     driveHours,
     totalHours,
     heavyCost,
+    mileageCost,
+    distanceKm,
+    distanceMil: Math.round(distanceMil * 10) / 10,
     ob,
     total,
     breakdown: {
       work: Math.round(hourly * workHours * (ob ? 1.5 : 1)),
       drive: Math.round(hourly * driveHours * (ob ? 1.5 : 1)),
-      heavy: heavyCost
+      heavy: heavyCost,
+      mileage: mileageCost
     }
   };
 }
