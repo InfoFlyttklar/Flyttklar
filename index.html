@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlyttKlar – Flyttfirma & Flyttstädning Stockholm</title>
+  <meta name="description" content="Jämför och boka flyttfirma + flyttstädning i Stockholm. RUT 50%. Få fast pris direkt." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2' },
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          boxShadow: {
+            'neon': '0 0 20px rgba(34, 211, 238, 0.3)',
+            'neon-lg': '0 0 40px rgba(34, 211, 238, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #0a0f1a 0%, #0f172a 40%, #0a0f1a 100%);
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      color-scheme: dark;
+      overflow-x: hidden;
+    }
+
+    /* ===== Rising moving boxes background ===== */
+    .bg-boxes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .moving-box {
+      position: absolute;
+      bottom: -140px;
+      width: 80px;
+      height: 60px;
+      animation: rise linear infinite;
+      opacity: 0;
+      transform-origin: center center;
+    }
+    /* Cardboard packing box body */
+    .moving-box .box-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(180, 140, 90, 0.55), rgba(140, 100, 60, 0.4));
+      border: 1.5px solid rgba(120, 85, 50, 0.6);
+      border-radius: 3px;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.15), 0 4px 12px rgba(0,0,0,0.25);
+    }
+    /* Top flaps */
+    .moving-box .flap-left,
+    .moving-box .flap-right {
+      position: absolute;
+      top: -8px;
+      height: 10px;
+      width: 48%;
+      background: linear-gradient(to bottom, rgba(200, 160, 110, 0.7), rgba(160, 120, 70, 0.5));
+      border: 1px solid rgba(120, 85, 50, 0.5);
+    }
+    .moving-box .flap-left {
+      left: 2%;
+      transform: skewX(-8deg);
+      border-radius: 2px 0 0 0;
+    }
+    .moving-box .flap-right {
+      right: 2%;
+      transform: skewX(8deg);
+      border-radius: 0 2px 0 0;
+    }
+    /* Tape strip */
+    .moving-box .tape {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 110%;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.35), transparent);
+      border-left: 1px solid rgba(34, 211, 238, 0.25);
+      border-right: 1px solid rgba(34, 211, 238, 0.25);
+    }
+    /* Label */
+    .moving-box .label {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    /* Rotation variants */
+    .moving-box.tilt-left { --tilt: -18deg; }
+    .moving-box.tilt-right { --tilt: 16deg; }
+    .moving-box.tilt-straight { --tilt: 0deg; }
+    .moving-box.tilt-slight-left { --tilt: -8deg; }
+    .moving-box.tilt-slight-right { --tilt: 9deg; }
+
+    @keyframes rise {
+      0% {
+        transform: translateY(0) rotate(var(--tilt, 0deg));
+        opacity: 0;
+      }
+      8% {
+        opacity: 0.75;
+      }
+      85% {
+        opacity: 0.55;
+      }
+      100% {
+        transform: translateY(-115vh) rotate(var(--tilt, 0deg));
+        opacity: 0;
+      }
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(34, 211, 238, 0.18);
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #22d3ee, #67e8f9, #a5f3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+      transition: all 0.25s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.5);
+    }
+    .nav-link {
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #22d3ee;
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    .nav-link.active {
+      color: #22d3ee;
+    }
+    .page {
+      display: none;
+      animation: fadeIn 0.35s ease;
+      position: relative;
+      z-index: 1;
+    }
+    .page.active {
+      display: block;
+    }
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .form-input {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #ffffff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      color-scheme: dark;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #22d3ee;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+    }
+    /* Select dropdown – dark background so options are readable */
+    select.form-input {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+    select.form-input option {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 8px;
+    }
+    /* Date inputs + calendar icon */
+    input[type="date"].form-input {
+      background-color: #1e293b;
+      color: #ffffff;
+      color-scheme: dark;
+    }
+    input[type="date"].form-input::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      opacity: 0.85;
+      cursor: pointer;
+    }
+    input[type="number"].form-input {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+    .extra-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .extra-panel.show {
+      display: block;
+    }
+    #mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    #mobile-menu.open {
+      max-height: 420px;
+    }
+  </style>
+</head>
+<body class="text-white antialiased">
+
+  <!-- Rising moving boxes background -->
+  <div class="bg-boxes" aria-hidden="true">
+    <div class="moving-box tilt-left" style="left: 5%; width: 90px; height: 68px; animation-duration: 22s; animation-delay: 0s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-straight" style="left: 18%; width: 72px; height: 55px; animation-duration: 28s; animation-delay: 3s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-right" style="left: 32%; width: 100px; height: 75px; animation-duration: 25s; animation-delay: 7s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-slight-left" style="left: 48%; width: 80px; height: 60px; animation-duration: 30s; animation-delay: 1s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-right" style="left: 62%; width: 95px; height: 70px; animation-duration: 24s; animation-delay: 5s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-straight" style="left: 75%; width: 65px; height: 50px; animation-duration: 27s; animation-delay: 9s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-left" style="left: 88%; width: 85px; height: 64px; animation-duration: 26s; animation-delay: 2s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-slight-right" style="left: 12%; width: 75px; height: 58px; animation-duration: 29s; animation-delay: 12s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-left" style="left: 55%; width: 88px; height: 66px; animation-duration: 23s; animation-delay: 15s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+    <div class="moving-box tilt-slight-left" style="left: 40%; width: 60px; height: 48px; animation-duration: 31s; animation-delay: 8s;">
+      <div class="flap-left"></div>
+      <div class="flap-right"></div>
+      <div class="box-body"></div>
+      <div class="tape"></div>
+      <div class="label">FlyttKlar</div>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION ==================== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <a href="#" onclick="showPage('home'); return false;" class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center shadow-neon">
+            <span class="text-white font-bold text-lg">F</span>
+          </div>
+          <span class="text-xl font-bold tracking-tight">Flytt<span class="text-cyan-400">Klar</span></span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-7">
+          <a href="#" onclick="showPage('flytthjalp'); return false;" class="nav-link text-sm font-medium text-gray-300 hover:text-white" data-page="flytthjalp">Flytthjälp</a>
+          <a href="#" onclick="showPage('flyttstadning'); return false;" class="nav-link text-sm font-medium text-gray-300 hover:text-white" data-page="flyttstadning">Flyttstädning</a>
+          <a href="#" onclick="showPage('paket'); return false;" class="nav-link text-sm font-medium text-gray-300 hover:text-white" data-page="paket">Paket</a>
+          <a href="#" onclick="showPage('omoss'); return false;" class="nav-link text-sm font-medium text-gray-300 hover:text-white" data-page="omoss">Så funkar det</a>
+          <a href="#" onclick="showPage('kalkylator'); return false;" class="btn-primary px-5 py-2.5 rounded-full text-sm font-semibold text-white shadow-neon">
+            Beräkna pris →
+          </a>
+        </div>
+
+        <button id="mobile-btn" class="md:hidden p-2 rounded-lg glass" onclick="toggleMobile()">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="md:hidden glass border-t border-white/5">
+      <div class="px-4 py-4 space-y-1">
+        <a href="#" onclick="showPage('flytthjalp'); toggleMobile(); return false;" class="block py-2.5 text-gray-300 hover:text-white">Flytthjälp</a>
+        <a href="#" onclick="showPage('flyttstadning'); toggleMobile(); return false;" class="block py-2.5 text-gray-300 hover:text-white">Flyttstädning</a>
+        <a href="#" onclick="showPage('paket'); toggleMobile(); return false;" class="block py-2.5 text-gray-300 hover:text-white">Paket</a>
+        <a href="#" onclick="showPage('omoss'); toggleMobile(); return false;" class="block py-2.5 text-gray-300 hover:text-white">Så funkar det</a>
+        <a href="#" onclick="showPage('kontakt'); toggleMobile(); return false;" class="block py-2.5 text-gray-300 hover:text-white">Kontakt</a>
+        <a href="#" onclick="showPage('kalkylator'); toggleMobile(); return false;" class="block btn-primary text-center py-3 rounded-full font-semibold mt-3">Beräkna pris →</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <div id="page-home" class="page active">
+    <section class="pt-28 md:pt-36 pb-16 md:pb-20 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center max-w-4xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm text-cyan-300 mb-6">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            Stockholm • RUT 50% avdrag
+          </div>
+          <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight tracking-tight mb-6">
+            Flytt & städning<br>
+            <span class="gradient-text">klart på några klick</span>
+          </h1>
+          <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Få ett fast pris direkt. Jämför flyttfirmor och flyttstädning i Stockholm – utan bindning.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="showPage('kalkylator')" class="btn-primary w-full sm:w-auto px-8 py-4 rounded-full text-lg font-semibold text-white shadow-neon-lg flex items-center justify-center gap-2">
+              Beräkna ditt pris
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+            <button onclick="showPage('paket')" class="w-full sm:w-auto px-8 py-4 rounded-full text-lg font-medium glass hover:bg-white/10 transition">
+              Se paket
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+          <div class="glass rounded-2xl p-5 text-center">
+            <div class="text-2xl font-bold text-cyan-400 mb-1">50%</div>
+            <div class="text-sm text-gray-400">RUT-avdrag</div>
+          </div>
+          <div class="glass rounded-2xl p-5 text-center">
+            <div class="text-2xl font-bold text-cyan-400 mb-1">Fastpris</div>
+            <div class="text-sm text-gray-400">Få pris direkt</div>
+          </div>
+          <div class="glass rounded-2xl p-5 text-center">
+            <div class="text-2xl font-bold text-cyan-400 mb-1">100%</div>
+            <div class="text-sm text-gray-400">Kostnadsfritt</div>
+          </div>
+          <div class="glass rounded-2xl p-5 text-center">
+            <div class="text-2xl font-bold text-cyan-400 mb-1">Stockholm</div>
+            <div class="text-sm text-gray-400">Hela Storstockholm</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4">Vad behöver du hjälp med?</h2>
+          <p class="text-gray-400 max-w-xl mx-auto">Välj tjänst och få ett fast pris direkt.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <button onclick="showPage('flytthjalp')" class="group text-left glass-strong rounded-3xl p-8 hover:border-cyan-400/40 transition-all duration-300 hover:-translate-y-1">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+              <svg class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Flytthjälp</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-6">Professionella flyttfirmor i Stockholm. Bärhjälp, packning och transport.</p>
+            <span class="text-cyan-400 text-sm font-medium">Läs mer →</span>
+          </button>
+
+          <button onclick="showPage('flyttstadning')" class="group text-left glass-strong rounded-3xl p-8 hover:border-cyan-400/40 transition-all duration-300 hover:-translate-y-1">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+              <svg class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Flyttstädning</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-6">Besiktningsgaranti + RUT 50%. Färdigstädning som godkänns vid överlämning.</p>
+            <span class="text-cyan-400 text-sm font-medium">Läs mer →</span>
+          </button>
+
+          <button onclick="showPage('paket')" class="group text-left relative rounded-3xl p-8 bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/30 hover:border-cyan-400/60 transition-all duration-300 hover:-translate-y-1">
+            <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-cyan-500/30 text-cyan-300 text-xs font-medium">Populärast</div>
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+              <svg class="w-7 h-7 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Flytt + Städ paket</h3>
+            <p class="text-gray-300 text-sm leading-relaxed mb-6">Allt i ett. Flytt och professionell flyttstädning. En kontakt, ett fast pris.</p>
+            <span class="text-cyan-300 text-sm font-medium">Se paket →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-14">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4">Så enkelt funkar det</h2>
+          <p class="text-gray-400">Tre steg till en stressfri flytt med fast pris</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="text-center">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-neon">1</div>
+            <h3 class="text-xl font-semibold mb-3">Fyll i formuläret</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Berätta om din flytt – adress, datum, storlek och vad du behöver.</p>
+          </div>
+          <div class="text-center">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-neon">2</div>
+            <h3 class="text-xl font-semibold mb-3">Få fast pris direkt</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Vi skickar en offert med fast pris till din mejl – ingen överraskning.</p>
+          </div>
+          <div class="text-center">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-neon">3</div>
+            <h3 class="text-xl font-semibold mb-3">Välj & boka</h3>
+            <p class="text-gray-400 text-sm leading-relaxed">Jämför och boka den firma som passar dig bäst.</p>
+          </div>
+        </div>
+        <div class="text-center mt-12">
+          <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+            Börja här – det tar 1 minut
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="glass-strong rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-8">
+          <div class="flex-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-sm mb-4">RUT-avdrag</div>
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">Halva priset med RUT</h2>
+            <p class="text-gray-400 leading-relaxed mb-6">Både flytthjälp och flyttstädning berättigar till 50% RUT-avdrag. Vi ser till att allt blir korrekt hanterat så att du får maximal rabatt.</p>
+            <button onclick="showPage('kalkylator')" class="text-cyan-400 font-medium hover:text-cyan-300 transition">Se vad det kostar dig →</button>
+          </div>
+          <div class="w-full md:w-48 h-48 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 flex items-center justify-center border border-cyan-400/20">
+            <div class="text-center">
+              <div class="text-5xl font-extrabold text-cyan-400">50%</div>
+              <div class="text-sm text-gray-400 mt-1">RUT-avdrag</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 px-4">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">Redo att få ett fast pris?</h2>
+        <p class="text-gray-400 mb-8 text-lg">Fyll i formuläret – vi skickar din offert till mejlen direkt.</p>
+        <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-10 py-4 rounded-full text-lg font-semibold shadow-neon-lg">
+          Gå till priskalkylatorn
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== FLYTTHJÄLP PAGE ==================== -->
+  <div id="page-flytthjalp" class="page">
+    <section class="pt-28 md:pt-36 pb-12 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm text-cyan-300 mb-6">Flytthjälp Stockholm</div>
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+            Professionell <span class="gradient-text">flytthjälp</span> i Stockholm
+          </h1>
+          <p class="text-lg text-gray-400 mb-8 leading-relaxed">
+            Vi matchar dig med pålitliga flyttfirmor som har lastbilar, erfaren personal och rätt försäkringar. Få ett fast pris direkt.
+          </p>
+          <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+            Beräkna pris för din flytt
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 px-4">
+      <div class="max-w-7xl mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold mb-10 text-center">Vad ingår i flytthjälp?</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </div>
+            <h3 class="font-semibold mb-2">Bärhjälp & lastning</h3>
+            <p class="text-sm text-gray-400">Erfarna bärare som lastar och lossar dina tillhörigheter säkert.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </div>
+            <h3 class="font-semibold mb-2">Transport</h3>
+            <p class="text-sm text-gray-400">Lastbil med rätt storlek för din flytt – från studio till villa.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <h3 class="font-semibold mb-2">Försäkring</h3>
+            <p class="text-sm text-gray-400">Alla firmor vi samarbetar med har fullgod ansvarsförsäkring.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </div>
+            <h3 class="font-semibold mb-2">Packning (valfritt)</h3>
+            <p class="text-sm text-gray-400">Professionell packning av känsliga föremål och kartonger.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="font-semibold mb-2">Flexibla tider</h3>
+            <p class="text-sm text-gray-400">Möjlighet till kvälls- och helgflyttar efter överenskommelse.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+            </div>
+            <h3 class="font-semibold mb-2">RUT 50%</h3>
+            <p class="text-sm text-gray-400">Flytthjälp berättigar till RUT-avdrag. Vi hjälper dig få det rätt.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 px-4">
+      <div class="max-w-3xl mx-auto text-center glass-strong rounded-3xl p-10">
+        <h2 class="text-2xl md:text-3xl font-bold mb-4">Få ett fast pris för din flytt</h2>
+        <p class="text-gray-400 mb-8">Fyll i formuläret – vi skickar offert till din mejl direkt.</p>
+        <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+          Gå till priskalkylatorn
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== FLYTTSTÄDNING PAGE ==================== -->
+  <div id="page-flyttstadning" class="page">
+    <section class="pt-28 md:pt-36 pb-12 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm text-cyan-300 mb-6">Flyttstädning Stockholm</div>
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+            Flyttstädning med <span class="gradient-text">besiktningsgaranti</span>
+          </h1>
+          <p class="text-lg text-gray-400 mb-8 leading-relaxed">
+            Professionell flyttstädning i Stockholm med RUT 50% och besiktningsgaranti. Vi ser till att städningen godkänns vid överlämning.
+          </p>
+          <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+            Beräkna pris för städning
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="glass-strong rounded-3xl p-8 md:p-10 flex flex-col md:flex-row items-center gap-8 mb-12">
+          <div class="flex-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-sm mb-4">RUT 50% + Garanti</div>
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">Halva priset – full garanti</h2>
+            <p class="text-gray-400 leading-relaxed">Flyttstädning berättigar till 50% RUT-avdrag. Dessutom ger vi besiktningsgaranti så att du kan vara trygg vid överlämning till hyresvärd eller nya ägare.</p>
+          </div>
+          <div class="w-full md:w-40 h-40 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 flex items-center justify-center border border-cyan-400/20">
+            <div class="text-center">
+              <div class="text-4xl font-extrabold text-cyan-400">50%</div>
+              <div class="text-sm text-gray-400 mt-1">RUT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-8 px-4">
+      <div class="max-w-7xl mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold mb-10 text-center">Vad ingår i flyttstädningen?</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-semibold mb-2 text-cyan-300">Kök</h3>
+            <p class="text-sm text-gray-400">Ugn, spishäll, fläkt, skåp in- och utvändigt, diskbänk, kyl & frys.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-semibold mb-2 text-cyan-300">Badrum</h3>
+            <p class="text-sm text-gray-400">Toalett, dusch/badkar, handfat, kakel, speglar och golv.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-semibold mb-2 text-cyan-300">Alla rum</h3>
+            <p class="text-sm text-gray-400">Dammsugning, golvtorkning, fönsterputs, lister, dörrar och element.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-semibold mb-2 text-cyan-300">Fönster</h3>
+            <p class="text-sm text-gray-400">Putsning av fönster in- och utvändigt (där det är möjligt).</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-semibold mb-2 text-cyan-300">Besiktningsgaranti</h3>
+            <p class="text-sm text-gray-400">Om städningen inte godkänns kommer vi tillbaka och åtgärdar kostnadsfritt.</p>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-semibold mb-2 text-cyan-300">RUT-hantering</h3>
+            <p class="text-sm text-gray-400">Vi ser till att fakturan är korrekt så att du får 50% avdrag.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 px-4">
+      <div class="max-w-3xl mx-auto text-center glass-strong rounded-3xl p-10">
+        <h2 class="text-2xl md:text-3xl font-bold mb-4">Få fast pris på flyttstädning</h2>
+        <p class="text-gray-400 mb-8">Fyll i formuläret – vi skickar offert till din mejl direkt.</p>
+        <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+          Gå till priskalkylatorn
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== PAKET PAGE ==================== -->
+  <div id="page-paket" class="page">
+    <section class="pt-28 md:pt-36 pb-12 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm text-cyan-300 mb-6">Mest populärt</div>
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+            Flytt + Städ <span class="gradient-text">paket</span>
+          </h1>
+          <p class="text-lg text-gray-400 mb-8 leading-relaxed">
+            Allt i ett. Professionell flytthjälp och flyttstädning med besiktningsgaranti. En kontakt, ett fast pris, maximal RUT-avdrag.
+          </p>
+          <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+            Beräkna paketpris
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="glass-strong rounded-3xl p-8">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Flytthjälp</h3>
+            <ul class="space-y-2 text-sm text-gray-400">
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> Bärhjälp & lastning</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> Transport med lastbil</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> Försäkring ingår</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> RUT 50%</li>
+            </ul>
+          </div>
+          <div class="glass-strong rounded-3xl p-8">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Flyttstädning</h3>
+            <ul class="space-y-2 text-sm text-gray-400">
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> Komplett flyttstädning</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> Besiktningsgaranti</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> Fönsterputs ingår</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">✓</span> RUT 50%</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-10 glass rounded-3xl p-8 text-center">
+          <h3 class="text-xl font-semibold mb-3">Varför välja paket?</h3>
+          <p class="text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            Du slipper koordinera två olika firmor. Vi matchar dig med partners som kan leverera både flytt och städning – eller samarbetar sömlöst. Ett offert, en kontaktperson, maximal RUT.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 px-4">
+      <div class="max-w-3xl mx-auto text-center glass-strong rounded-3xl p-10">
+        <h2 class="text-2xl md:text-3xl font-bold mb-4">Få fast pris på paket</h2>
+        <p class="text-gray-400 mb-8">Fyll i formuläret – vi skickar offert till din mejl direkt.</p>
+        <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+          Gå till priskalkylatorn
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== KALKYLATOR / OFFERT PAGE ==================== -->
+  <div id="page-kalkylator" class="page">
+    <section class="pt-28 md:pt-32 pb-20 px-4">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm text-cyan-300 mb-5">
+            Fast pris • Kostnadsfritt • Ingen bindning
+          </div>
+          <h1 class="text-3xl md:text-4xl font-extrabold mb-4">Beräkna ditt pris</h1>
+          <p class="text-gray-400">Fyll i uppgifterna nedan. Vi skickar en offert med fast pris till din mejl direkt.</p>
+        </div>
+
+        <form id="quote-form" class="glass-strong rounded-3xl p-6 md:p-8 space-y-6" onsubmit="handleSubmit(event)">
+          
+          <!-- Service type -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-3">Vad behöver du hjälp med? *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="service" value="flytt" class="peer sr-only" checked>
+                <div class="glass rounded-xl p-4 text-center peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 border border-transparent transition">
+                  <div class="font-medium">Flytthjälp</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="service" value="stadning" class="peer sr-only">
+                <div class="glass rounded-xl p-4 text-center peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 border border-transparent transition">
+                  <div class="font-medium">Flyttstädning</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="service" value="paket" class="peer sr-only">
+                <div class="glass rounded-xl p-4 text-center peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 border border-transparent transition">
+                  <div class="font-medium">Flytt + Städning</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Addresses -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Från adress *</label>
+              <input type="text" name="from" required placeholder="Gata, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Till adress *</label>
+              <input type="text" name="to" required placeholder="Gata, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+            </div>
+          </div>
+
+          <!-- Date & Size -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Önskat flyttdatum *</label>
+              <input type="date" name="date" required class="form-input w-full px-4 py-3 rounded-xl text-white">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Bostadsstorlek (kvm) *</label>
+              <input type="number" name="kvm" required min="10" max="500" placeholder="t.ex. 65" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+            </div>
+          </div>
+
+          <!-- How much is being moved (for accurate pricing) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-3">Hur mycket av bohaget ska flyttas? *</label>
+            <div class="space-y-2">
+              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
+                <input type="radio" name="volume" value="few" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
+                <div>
+                  <div class="font-medium text-sm">Bara några möbler</div>
+                  <div class="text-xs text-gray-500">t.ex. säng + garderob + några kartonger</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
+                <input type="radio" name="volume" value="half" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
+                <div>
+                  <div class="font-medium text-sm">Cirka hälften av lägenheten</div>
+                  <div class="text-xs text-gray-500">ungefär 50% av bohaget</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
+                <input type="radio" name="volume" value="most" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
+                <div>
+                  <div class="font-medium text-sm">Nästan allt / hela lägenheten</div>
+                  <div class="text-xs text-gray-500">det mesta eller allt bohag</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
+                <input type="radio" name="volume" value="unsure" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
+                <div>
+                  <div class="font-medium text-sm">Vet inte säkert</div>
+                  <div class="text-xs text-gray-500">behöver hjälp att bedöma</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Mandatory description when partial or unsure -->
+            <div id="volume-desc-wrap" class="mt-4 hidden">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
+                Beskriv vad som ska flyttas *
+              </label>
+              <textarea name="volume_description" id="volume_description" rows="3" 
+                placeholder="Exempel: 1 dubbelsäng, 1 garderob, 1 soffa, ca 15 kartonger..."
+                class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
+              <p class="text-xs text-gray-500 mt-1.5">Ju mer detaljer du ger, desto mer exakt blir ditt fasta pris.</p>
+            </div>
+          </div>
+
+          <!-- Storage / Attic / Basement -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Har du förråd / vind / källare?</label>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <select name="has_storage" id="has_storage" class="form-input w-full px-4 py-3 rounded-xl text-white" onchange="toggleStorageSize()">
+                <option value="nej">Nej</option>
+                <option value="ja">Ja</option>
+              </select>
+              <div id="storage-size-wrap" class="hidden">
+                <input type="number" name="storage_kvm" min="1" max="100" placeholder="Storlek i kvm" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra options -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-3">Tillägg (valfritt)</label>
+            <div class="space-y-4">
+
+              <!-- Packing -->
+              <div>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" name="packing" id="packing-check" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleExtra('packing')">
+                  <span class="text-sm text-gray-300">Packningshjälp</span>
+                </label>
+                <div id="packing-extra" class="extra-panel mt-3 ml-7 space-y-2">
+                  <p class="text-xs text-gray-500 mb-2">Välj omfattning:</p>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="packing_scope" value="kok" class="accent-cyan-500">
+                    <span class="text-sm text-gray-300">Endast kök</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="packing_scope" value="halva" class="accent-cyan-500">
+                    <span class="text-sm text-gray-300">Hälften av hushållet</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="packing_scope" value="hela" class="accent-cyan-500">
+                    <span class="text-sm text-gray-300">Hela hushållet</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Storage -->
+              <div>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" name="storage" id="storage-check" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleExtra('storage')">
+                  <span class="text-sm text-gray-300">Tillfällig lagring</span>
+                </label>
+                <div id="storage-extra" class="extra-panel mt-3 ml-7 space-y-3">
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs text-gray-400 mb-1">Från datum</label>
+                      <input type="date" name="storage_from" class="form-input w-full px-3 py-2 rounded-lg text-white text-sm">
+                    </div>
+                    <div id="storage-to-wrap">
+                      <label class="block text-xs text-gray-400 mb-1">Till datum</label>
+                      <input type="date" name="storage_to" id="storage_to" class="form-input w-full px-3 py-2 rounded-lg text-white text-sm">
+                    </div>
+                  </div>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="storage_indefinite" id="storage_indefinite" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleIndefinite()">
+                    <span class="text-sm text-gray-300">Tillsvidare (ingen slutdatum)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Heavy lifts -->
+              <div>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" name="heavy" id="heavy-check" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleExtra('heavy')">
+                  <span class="text-sm text-gray-300">Tunga lyft (över 100 kg)</span>
+                </label>
+                <div id="heavy-extra" class="extra-panel mt-3 ml-7 space-y-3">
+                  <p class="text-xs text-cyan-400/80 mb-1">Tunga lyft = föremål som väger mer än 100 kg (t.ex. piano, kassaskåp, större möbler).</p>
+                  <div>
+                    <label class="block text-xs text-gray-400 mb-1">Vad är det för föremål?</label>
+                    <input type="text" name="heavy_item" placeholder="t.ex. Flygel, kassaskåp, stor soffa..." class="form-input w-full px-3 py-2 rounded-lg text-white text-sm placeholder-gray-500">
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-400 mb-1">Ungefärlig vikt (kg)</label>
+                    <input type="number" name="heavy_weight" min="100" placeholder="t.ex. 250" class="form-input w-full px-3 py-2 rounded-lg text-white text-sm placeholder-gray-500">
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Contact (required) -->
+          <div class="border-t border-white/10 pt-6 space-y-4">
+            <h3 class="font-semibold text-lg">Dina kontaktuppgifter *</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Namn *</label>
+                <input type="text" name="name" required placeholder="För- och efternamn" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Telefon *</label>
+                <input type="tel" name="phone" required placeholder="07X-XXX XX XX" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">E-post *</label>
+              <input type="email" name="email" required placeholder="din@email.se" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Meddelande (valfritt)</label>
+              <textarea name="message" rows="3" placeholder="Något vi bör veta?" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary w-full py-4 rounded-full text-lg font-semibold shadow-neon flex items-center justify-center gap-2">
+            Skicka & få fast pris på mejl
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </button>
+
+          <p class="text-xs text-gray-500 text-center">
+            Genom att skicka godkänner du att vi behandlar dina uppgifter för att kunna skicka offert. Ingen spam.
+          </p>
+        </form>
+
+        <!-- Success message -->
+        <div id="success-msg" class="hidden glass-strong rounded-3xl p-10 text-center mt-6">
+          <div class="w-16 h-16 rounded-full bg-cyan-500/20 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h2 class="text-2xl font-bold mb-3">Tack! Din förfrågan är skickad</h2>
+          <p class="text-gray-400 mb-6">Vi skickar en offert med fast pris till din mejl inom kort. Håll utkik i inkorgen (och skräpposten).</p>
+          <button onclick="showPage('home')" class="text-cyan-400 font-medium hover:text-cyan-300">Tillbaka till startsidan →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== OM OSS ==================== -->
+  <div id="page-omoss" class="page">
+    <section class="pt-28 md:pt-36 pb-12 px-4">
+      <div class="max-w-3xl mx-auto text-center">
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-6">Så funkar <span class="gradient-text">FlyttKlar</span></h1>
+        <p class="text-lg text-gray-400 leading-relaxed">
+          Vi är en oberoende plattform som hjälper dig hitta rätt flyttfirma och städfirma i Stockholm – snabbt, transparent och med fast pris.
+        </p>
+      </div>
+    </section>
+
+    <section class="py-12 px-4">
+      <div class="max-w-4xl mx-auto space-y-8">
+        <div class="glass-strong rounded-3xl p-8">
+          <h2 class="text-xl font-semibold mb-4 text-cyan-300">1. Du fyller i formuläret</h2>
+          <p class="text-gray-400 leading-relaxed">Berätta om din flytt: adresser, datum, storlek i kvm och vad du behöver hjälp med. Det tar under en minut.</p>
+        </div>
+        <div class="glass-strong rounded-3xl p-8">
+          <h2 class="text-xl font-semibold mb-4 text-cyan-300">2. Vi matchar dig med rätt firmor</h2>
+          <p class="text-gray-400 leading-relaxed">Vi samarbetar med seriösa flytt- och städfirmor i Stockholm som har rätt utrustning, personal och försäkringar.</p>
+        </div>
+        <div class="glass-strong rounded-3xl p-8">
+          <h2 class="text-xl font-semibold mb-4 text-cyan-300">3. Du får fast pris på mejl</h2>
+          <p class="text-gray-400 leading-relaxed">Du får en offert med fast pris direkt till din inkorg. Jämför, ställ frågor och boka den firma som passar dig bäst. Helt gratis för dig.</p>
+        </div>
+        <div class="glass-strong rounded-3xl p-8">
+          <h2 class="text-xl font-semibold mb-4 text-cyan-300">RUT 50% – vi hjälper dig</h2>
+          <p class="text-gray-400 leading-relaxed">Både flytthjälp och flyttstädning berättigar till RUT-avdrag. Firmorna vi samarbetar med hanterar detta korrekt så att du får maximal rabatt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 px-4">
+      <div class="max-w-3xl mx-auto text-center">
+        <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+          Börja här – få fast pris
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== KONTAKT PAGE ==================== -->
+  <div id="page-kontakt" class="page">
+    <section class="pt-28 md:pt-36 pb-20 px-4">
+      <div class="max-w-2xl mx-auto text-center">
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-6">Kontakt</h1>
+        <p class="text-lg text-gray-400 mb-12 leading-relaxed">
+          Har du frågor innan du skickar en förfrågan? Hör av dig så hjälper vi dig.
+        </p>
+
+        <div class="glass-strong rounded-3xl p-8 md:p-10 space-y-6 text-left">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold mb-1">E-post</h3>
+              <p class="text-gray-400">info@flyttklar.se</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-semibold mb-1">Område</h3>
+              <p class="text-gray-400">Stockholm & hela Storstockholm</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10">
+          <p class="text-gray-400 mb-6">Vill du hellre få ett fast pris direkt?</p>
+          <button onclick="showPage('kalkylator')" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full text-lg font-semibold shadow-neon">
+            Gå till priskalkylatorn
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/5 py-12 px-4 mt-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-4 gap-8 mb-10">
+        <div>
+          <a href="#" onclick="showPage('home'); return false;" class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center">
+              <span class="text-white font-bold">F</span>
+            </div>
+            <span class="text-lg font-bold">Flytt<span class="text-cyan-400">Klar</span></span>
+          </a>
+          <p class="text-sm text-gray-500 leading-relaxed">Leadplattform för flytt och flyttstädning i Stockholm.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider text-gray-400">Tjänster</h4>
+          <ul class="space-y-2 text-sm text-gray-500">
+            <li><a href="#" onclick="showPage('flytthjalp'); return false;" class="hover:text-cyan-400 transition">Flytthjälp</a></li>
+            <li><a href="#" onclick="showPage('flyttstadning'); return false;" class="hover:text-cyan-400 transition">Flyttstädning</a></li>
+            <li><a href="#" onclick="showPage('paket'); return false;" class="hover:text-cyan-400 transition">Paket</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider text-gray-400">Info</h4>
+          <ul class="space-y-2 text-sm text-gray-500">
+            <li><a href="#" onclick="showPage('omoss'); return false;" class="hover:text-cyan-400 transition">Så funkar det</a></li>
+            <li><a href="#" onclick="showPage('kontakt'); return false;" class="hover:text-cyan-400 transition">Kontakt</a></li>
+            <li><a href="#" onclick="showPage('kalkylator'); return false;" class="hover:text-cyan-400 transition">Priskalkylator</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider text-gray-400">Kontakt</h4>
+          <p class="text-sm text-gray-500">Stockholm, Sverige</p>
+          <p class="text-sm text-gray-500 mt-1">info@flyttklar.se</p>
+        </div>
+      </div>
+      <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-600">
+        <p>© 2025 FlyttKlar. Alla rättigheter förbehållna.</p>
+        <div class="flex gap-6">
+          <a href="#" class="hover:text-gray-400 transition">Integritetspolicy</a>
+          <a href="#" class="hover:text-gray-400 transition">Villkor</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const page = document.getElementById('page-' + pageId);
+      if (page) {
+        page.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.page === pageId) link.classList.add('active');
+      });
+      document.getElementById('mobile-menu').classList.remove('open');
+    }
+
+    function toggleMobile() {
+      document.getElementById('mobile-menu').classList.toggle('open');
+    }
+
+    function toggleExtra(type) {
+      const check = document.getElementById(type + '-check');
+      const panel = document.getElementById(type + '-extra');
+      if (check && panel) {
+        panel.classList.toggle('show', check.checked);
+      }
+    }
+
+    function toggleStorageSize() {
+      const select = document.getElementById('has_storage');
+      const wrap = document.getElementById('storage-size-wrap');
+      if (select.value === 'ja') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function toggleIndefinite() {
+      const check = document.getElementById('storage_indefinite');
+      const toWrap = document.getElementById('storage-to-wrap');
+      const toInput = document.getElementById('storage_to');
+      if (check.checked) {
+        toWrap.style.opacity = '0.4';
+        toInput.disabled = true;
+        toInput.value = '';
+      } else {
+        toWrap.style.opacity = '1';
+        toInput.disabled = false;
+      }
+    }
+
+    function toggleVolumeDesc() {
+      const selected = document.querySelector('input[name="volume"]:checked');
+      const wrap = document.getElementById('volume-desc-wrap');
+      const textarea = document.getElementById('volume_description');
+      
+      if (!selected || !wrap || !textarea) return;
+
+      // Show mandatory description for "few" and "unsure"
+      if (selected.value === 'few' || selected.value === 'unsure') {
+        wrap.classList.remove('hidden');
+        textarea.setAttribute('required', 'required');
+      } else {
+        wrap.classList.add('hidden');
+        textarea.removeAttribute('required');
+        textarea.value = '';
+      }
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Skickar...';
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      // Collect checkboxes and radios properly
+      data.packing = form.querySelector('#packing-check')?.checked || false;
+      data.storage = form.querySelector('#storage-check')?.checked || false;
+      data.heavy = form.querySelector('#heavy-check')?.checked || false;
+      data.storage_indefinite = form.querySelector('#storage_indefinite')?.checked || false;
+
+      try {
+        const res = await fetch('/api/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) throw new Error(result.error || 'Något gick fel');
+
+        form.classList.add('hidden');
+        document.getElementById('success-msg').classList.remove('hidden');
+      } catch (err) {
+        alert('Kunde inte skicka förfrågan: ' + err.message);
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    // Prevent selecting past dates on all date inputs
+    function setMinDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.querySelectorAll('input[type="date"]').forEach(input => {
+        input.min = today;
+      });
+    }
+    setMinDate();
+
+    window.addEventListener('hashchange', () => {
+      const hash = location.hash.replace('#', '') || 'home';
+      showPage(hash);
+    });
+
+    if (location.hash) {
+      showPage(location.hash.replace('#', ''));
+    }
+  </script>
+</body>
+</html>

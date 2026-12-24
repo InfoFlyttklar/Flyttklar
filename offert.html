@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Din offert – FlyttKlar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { primary: { 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2' } },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0f1a 0%, #0f172a 40%, #0a0f1a 100%);
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #fff;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(34, 211, 238, 0.18);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-2xl mx-auto px-4 py-12 md:py-16">
+    <!-- Header -->
+    <div class="flex items-center gap-2 mb-10">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center">
+        <span class="text-white font-bold text-lg">F</span>
+      </div>
+      <span class="text-xl font-bold">Flytt<span class="text-cyan-400">Klar</span></span>
+    </div>
+
+    <div id="loading" class="text-center py-20 text-gray-400">Laddar din offert...</div>
+
+    <div id="offer" class="hidden">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm text-cyan-300 mb-6">
+        Personlig offert
+      </div>
+      <h1 class="text-3xl md:text-4xl font-extrabold mb-2">Din offert</h1>
+      <p class="text-gray-400 mb-8">Hej <span id="customer-name" class="text-white font-medium"></span>, här är sammanfattningen av din förfrågan.</p>
+
+      <div class="glass-strong rounded-3xl p-6 md:p-8 space-y-5 mb-8">
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Tjänst</div>
+            <div id="service" class="font-semibold text-cyan-300"></div>
+          </div>
+          <div>
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Önskat datum</div>
+            <div id="date" class="font-semibold"></div>
+          </div>
+          <div>
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Från adress</div>
+            <div id="from" class="font-medium"></div>
+          </div>
+          <div>
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Till adress</div>
+            <div id="to" class="font-medium"></div>
+          </div>
+          <div>
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Bostadsstorlek</div>
+            <div id="kvm" class="font-medium"></div>
+          </div>
+          <div>
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Omfattning</div>
+            <div id="volume" class="font-medium"></div>
+          </div>
+        </div>
+
+        <div id="volume-desc-wrap" class="hidden pt-2">
+          <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Beskrivning</div>
+          <div id="volume-desc" class="text-sm text-gray-300"></div>
+        </div>
+
+        <div id="extras" class="pt-3 border-t border-white/10 text-sm text-gray-300 space-y-1"></div>
+
+        <div id="message-wrap" class="hidden pt-2">
+          <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Meddelande</div>
+          <div id="message" class="text-sm text-gray-300"></div>
+        </div>
+      </div>
+
+      <!-- Price placeholder (you can fill later) -->
+      <div class="glass rounded-2xl p-6 text-center mb-8">
+        <div class="text-sm text-gray-400 mb-1">Fast pris</div>
+        <div class="text-3xl font-bold text-cyan-400">Beräknas</div>
+        <div class="text-xs text-gray-500 mt-2">Vi återkommer med exakt pris inom kort</div>
+      </div>
+
+      <!-- Actions -->
+      <div id="actions" class="flex flex-col sm:flex-row gap-4">
+        <button onclick="respond('accept')" class="btn-primary flex-1 py-4 rounded-full font-semibold text-white shadow-lg">
+          Acceptera offert
+        </button>
+        <button onclick="respond('decline')" class="flex-1 py-4 rounded-full font-medium glass hover:bg-white/10 transition">
+          Avböj
+        </button>
+      </div>
+
+      <div id="response-msg" class="hidden mt-8 glass-strong rounded-3xl p-8 text-center">
+        <div id="response-text" class="text-lg font-medium"></div>
+      </div>
+    </div>
+
+    <div id="error" class="hidden text-center py-20">
+      <div class="text-red-400 mb-2">Kunde inte ladda offerten</div>
+      <p class="text-gray-500 text-sm">Länken kan vara ogiltig eller ha gått ut.</p>
+    </div>
+  </div>
+
+  <script>
+    const serviceMap = { flytt: 'Flytthjälp', stadning: 'Flyttstädning', paket: 'Flytt + Städning' };
+    const volumeMap = { few: 'Bara några möbler', half: 'Cirka hälften', most: 'Nästan allt', unsure: 'Vet inte säkert' };
+
+    function loadOffer() {
+      const params = new URLSearchParams(location.search);
+      const token = params.get('token');
+      if (!token) return showError();
+
+      try {
+        const json = atob(token.replace(/-/g, '+').replace(/_/g, '/'));
+        const data = JSON.parse(json);
+        render(data);
+      } catch (e) {
+        showError();
+      }
+    }
+
+    function render(data) {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('offer').classList.remove('hidden');
+
+      document.getElementById('customer-name').textContent = data.name || '';
+      document.getElementById('service').textContent = serviceMap[data.service] || data.service || '–';
+      document.getElementById('date').textContent = data.date || '–';
+      document.getElementById('from').textContent = data.from || '–';
+      document.getElementById('to').textContent = data.to || '–';
+      document.getElementById('kvm').textContent = data.kvm ? data.kvm + ' kvm' : '–';
+      document.getElementById('volume').textContent = volumeMap[data.volume] || data.volume || '–';
+
+      if (data.volume_description) {
+        document.getElementById('volume-desc-wrap').classList.remove('hidden');
+        document.getElementById('volume-desc').textContent = data.volume_description;
+      }
+
+      const extras = [];
+      if (data.packing === 'on' || data.packing === true) extras.push('Packningshjälp' + (data.packing_scope ? ` (${data.packing_scope})` : ''));
+      if (data.storage === 'on' || data.storage === true) extras.push('Tillfällig lagring');
+      if (data.heavy === 'on' || data.heavy === true) extras.push('Tunga lyft' + (data.heavy_item ? `: ${data.heavy_item}` : ''));
+      if (data.has_storage === 'ja') extras.push('Förråd/vind/källare' + (data.storage_kvm ? ` (${data.storage_kvm} kvm)` : ''));
+
+      if (extras.length) {
+        document.getElementById('extras').innerHTML = '<div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Tillägg</div>' + extras.map(e => `<div>• ${e}</div>`).join('');
+      }
+
+      if (data.message) {
+        document.getElementById('message-wrap').classList.remove('hidden');
+        document.getElementById('message').textContent = data.message;
+      }
+    }
+
+    function showError() {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('error').classList.remove('hidden');
+    }
+
+    function respond(type) {
+      document.getElementById('actions').classList.add('hidden');
+      const msg = document.getElementById('response-msg');
+      const text = document.getElementById('response-text');
+      msg.classList.remove('hidden');
+      if (type === 'accept') {
+        text.innerHTML = 'Tack! Vi har tagit emot ditt svar och återkommer snart för att bekräfta bokningen.';
+      } else {
+        text.innerHTML = 'Tack för återkopplingen. Hör av dig om du ändrar dig eller vill ha en ny offert.';
+      }
+    }
+
+    loadOffer();
+  </script>
+</body>
+</html>
