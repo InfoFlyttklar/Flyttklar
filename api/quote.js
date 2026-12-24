@@ -19,102 +19,61 @@ export default async function handler(req, res) {
       ...data
     };
 
-    // Real driving time + distance. Home base is Stockholm.
-    // Extra legs + milersättning only if distance >= 50 mil from home or between addresses.
+    // Driving time + distance (safe, with short timeouts)
     let driveMinutes = 30;
-    let distanceKm = 0;
-    let fromCounty = '';
-    let toCounty = '';
+    let distanceKm = 25;
+    let fromCounty = 'Stockholm';
+    let toCounty = 'Stockholm';
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+
       const geo = async (addr) => {
         try {
           const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=' + encodeURIComponent(addr + ', Sweden');
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 4000);
-          const r = await fetch(url, { 
-            headers: { 'User-Agent': 'FlyttKlar/1.0 (contact@flyttklar.se)' },
-            signal: controller.signal
-          });
-          clearTimeout(timeout);
+          const r = await fetch(url, { headers: { 'User-Agent': 'FlyttKlar/1.0' }, signal: controller.signal });
           if (!r.ok) return null;
           const j = await r.json();
           if (!j || !j[0]) return null;
-          return {
-            lat: j[0].lat,
-            lon: j[0].lon,
-            county: (j[0].address && (j[0].address.county || j[0].address.state)) || ''
-          };
-        } catch (e) {
-          return null;
-        }
+          return { lat: j[0].lat, lon: j[0].lon, county: (j[0].address && (j[0].address.county || j[0].address.state)) || '' };
+        } catch (e) { return null; }
       };
 
-      const [a, b, stockholm] = await Promise.all([
-        geo(data.from),
-        geo(data.to),
-        geo('Stockholm, Sweden')
-      ]);
+      const [a, b, stockholm] = await Promise.all([geo(data.from), geo(data.to), geo('Stockholm')]);
+      clearTimeout(timer);
 
-      if (a) fromCounty = a.county || '';
-      if (b) toCounty = b.county || '';
+      if (a) fromCounty = a.county || fromCounty;
+      if (b) toCounty = b.county || toCounty;
 
       if (a && b) {
         const route = async (coords) => {
           try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 5000);
-            const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=false', { signal: controller.signal });
-            clearTimeout(timeout);
+            const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=false');
             if (!r.ok) return null;
             const j = await r.json();
             if (!j.routes || !j.routes[0]) return null;
-            return {
-              km: Math.round(j.routes[0].distance / 1000),
-              min: Math.round(j.routes[0].duration / 60)
-            };
-          } catch (e) {
-            return null;
-          }
+            return { km: Math.round(j.routes[0].distance / 1000), min: Math.round(j.routes[0].duration / 60) };
+          } catch (e) { return null; }
         };
 
-        // Direct From -> To
         const direct = await route(a.lon + ',' + a.lat + ';' + b.lon + ',' + b.lat);
-        const directKm = direct ? direct.km : 0;
-        const directMin = direct ? direct.min : 30;
-
-        // Stockholm -> From
-        let homeToFromKm = 0;
-        if (stockholm) {
-          const home = await route(stockholm.lon + ',' + stockholm.lat + ';' + a.lon + ',' + a.lat);
-          if (home) homeToFromKm = home.km;
+        if (direct) {
+          driveMinutes = direct.min;
+          distanceKm = direct.km;
         }
 
-        const homeToFromMil = homeToFromKm / 10;
-        const directMil = directKm / 10;
-        const needsFullRoute = homeToFromMil >= 50 || directMil >= 50;
-
-        if (needsFullRoute && stockholm) {
-          const coords = [
-            stockholm.lon + ',' + stockholm.lat,
-            a.lon + ',' + a.lat,
-            b.lon + ',' + b.lat,
-            stockholm.lon + ',' + stockholm.lat
-          ].join(';');
+        // Only do full Stockholm loop if distance is long
+        if (stockholm && distanceKm >= 500) {
+          const coords = [stockholm, a, b, stockholm].map(p => p.lon + ',' + p.lat).join(';');
           const full = await route(coords);
           if (full) {
             driveMinutes = full.min;
             distanceKm = full.km;
-          } else {
-            driveMinutes = directMin;
-            distanceKm = directKm;
           }
-        } else {
-          driveMinutes = directMin;
-          distanceKm = directKm;
         }
       }
     } catch (e) {
-      console.error('Drive time lookup failed', e);
+      console.error('Routing failed, using defaults', e);
     }
 
     const price = calculatePrice(data, driveMinutes, distanceKm, fromCounty, toCounty);
