@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       };
       const [a, b] = await Promise.all([geo(data.from), geo(data.to)]);
       if (a && b) {
-        const routeUrl = \`https://router.project-osrm.org/route/v1/driving/\${a.lon},\${a.lat};\${b.lon},\${b.lat}?overview=false\`;
+        const routeUrl = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`;
         const rr = await fetch(routeUrl);
         const rj = await rr.json();
         if (rj.routes && rj.routes[0]) {
