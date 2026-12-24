@@ -2,107 +2,116 @@
 // All prices are inkl. moms after RUT
 
 export const RED_DAYS_2026 = new Set([
-  '2026-01-01','2026-01-06','2026-04-03','2026-04-05','2026-04-06',
-  '2026-05-01','2026-05-14','2026-05-24','2026-06-06','2026-06-20',
-  '2026-10-31','2026-12-25','2026-12-26'
+  '2026-01-01','2026-01-06',
+  '2026-04-03','2026-04-05','2026-04-06',
+  '2026-05-01','2026-05-14','2026-05-24',
+  '2026-06-06','2026-06-19','2026-06-20', // midsommarafton + midsommardagen
+  '2026-10-31',
+  '2026-12-24','2026-12-25','2026-12-26','2026-12-31' // julafton, jul, annandag, nyårsafton
 ]);
 
 export function isWeekendOrRed(dateStr) {
   if (!dateStr) return false;
   const d = new Date(dateStr + 'T12:00:00');
-  const day = d.getDay(); // 0 Sun, 6 Sat
+  const day = d.getDay();
   if (day === 0 || day === 6) return true;
   return RED_DAYS_2026.has(dateStr);
 }
 
-export function calculatePrice(data, driveMinutes = 25) {
+// Realistic time model based on industry data:
+// - Base ~2.5–3 min per m³ for loading+unloading with good access
+// - Stairs without elevator: +35–50 min per floor for the load/unload phase
+// - High floors (4–5+) without elevator can add several hours
+export function calculatePrice(data, driveMinutes = 30) {
   const kvm = Number(data.kvm) || 0;
   const fromFloor = Number(data.from_floor) || 0;
   const toFloor = Number(data.to_floor) || 0;
-  const floor = Math.max(fromFloor, toFloor); // worst floor drives difficulty
+
+  // Cubics = kvm * 0.4. "Nästan allt" = full volume.
   let cubics = kvm * 0.4;
-
-  // Volume adjustment
   const vol = data.volume;
-  if (vol === 'few') cubics *= 0.3;
+  if (vol === 'few') cubics *= 0.35;
   else if (vol === 'half') cubics *= 0.55;
-  else if (vol === 'most') cubics *= 0.9;
-  else if (vol === 'unsure') cubics *= 0.75;
+  else if (vol === 'most') cubics *= 1.0;
+  else if (vol === 'unsure') cubics *= 0.8;
 
-  // Storage adds volume
   if (data.has_storage === 'ja' && data.storage_kvm) {
     cubics += Number(data.storage_kvm) * 0.5;
   }
-
   cubics = Math.max(4, Math.round(cubics * 10) / 10);
 
-  // Elevator efficiency – use the worse of from/to
-  function elevFactor(hasElev, size, fl) {
+  // Elevator efficiency per side
+  function sideFactor(hasElev, size, floor) {
     if (hasElev === 'ja') {
-      if (size === 'stor') return 0.7;
-      if (size === 'medium') return 0.85;
-      return 0.95;
+      if (size === 'stor') return 0.65;
+      if (size === 'medium') return 0.8;
+      return 0.9;
     }
-    if (fl >= 2) return 1.25 + (fl - 2) * 0.08;
+    // No elevator – stairs get much slower with height
+    if (floor <= 1) return 1.0;
+    if (floor === 2) return 1.35;
+    if (floor === 3) return 1.7;
+    if (floor === 4) return 2.1;
+    return 2.5 + (floor - 5) * 0.25; // floor 5+ is very slow
+  }
+
+  const fromF = sideFactor(data.from_elevator, data.from_elevator_size, fromFloor);
+  const toF = sideFactor(data.to_elevator, data.to_elevator_size, toFloor);
+
+  // Housing
+  function hous(t) {
+    if (t === 'villa') return 1.2;
+    if (t === 'radhus') return 1.08;
     return 1;
   }
-  const fromElevF = elevFactor(data.from_elevator, data.from_elevator_size, fromFloor);
-  const toElevF = elevFactor(data.to_elevator, data.to_elevator_size, toFloor);
-  const elevatorFactor = Math.max(fromElevF, toElevF);
+  const housingFactor = Math.max(hous(data.from_housing_type), hous(data.to_housing_type));
 
-  // Housing type factor – use the more demanding
-  function housFactor(t) {
-    if (t === 'villa') return 1.25;
-    if (t === 'radhus') return 1.1;
-    return 1;
-  }
-  const housingFactor = Math.max(housFactor(data.from_housing_type), housFactor(data.to_housing_type));
-
-  // Determine crew + trucks based on rules
-  let movers = 2;
-  let trucks = 1;
-  let hourly = 590;
+  // Crew + trucks (based on cubics and worst floor)
+  const worstFloor = Math.max(fromFloor, toFloor);
+  let movers = 2, trucks = 1, hourly = 590;
 
   if (cubics <= 30) {
-    if (floor >= 3) { movers = 3; trucks = 1; hourly = 850; }
+    if (worstFloor >= 3) { movers = 3; trucks = 1; hourly = 850; }
     else { movers = 2; trucks = 1; hourly = 590; }
   } else if (cubics <= 40) {
     movers = 3; trucks = 2; hourly = 1090;
   } else if (cubics <= 59) {
     movers = 4; trucks = 2; hourly = 1200;
   } else {
-    // 60+
-    if (floor >= 3) { movers = 4; trucks = 3; hourly = 1200 + 200; } // extra truck approximated via extra mover rate for now
-    else if (driveMinutes > 15) { movers = 4; trucks = 3; hourly = 1200 + 200; }
-    else { movers = 4; trucks = 2; hourly = 1200; }
+    if (worstFloor >= 3 || driveMinutes > 15) {
+      movers = 4; trucks = 3; hourly = 1200 + 200;
+    } else {
+      movers = 4; trucks = 2; hourly = 1200;
+    }
   }
 
-  // Work time estimate (hours)
-  // Base: ~2.5 min per cubic for loading+unloading with 2 movers, adjusted
-  const baseMinutesPerCubic = 3.2;
-  let workMinutes = cubics * baseMinutesPerCubic * elevatorFactor * housingFactor;
-  // Floor penalty if no good elevator
-  if (data.elevator !== 'ja' && floor >= 1) {
-    workMinutes += floor * 8;
+  // Work time
+  // Base minutes per m³ (loading + unloading) for 2 movers with good access
+  const basePerCubic = 2.8;
+  let workMinutes = cubics * basePerCubic * housingFactor;
+
+  // Apply the worse access factor more heavily to the load side
+  workMinutes *= (fromF * 0.6 + toF * 0.4);
+
+  // Extra absolute time for high stairs (industry: 30–60 min per floor)
+  if (data.from_elevator !== 'ja' && fromFloor >= 2) {
+    workMinutes += (fromFloor - 1) * 40;
   }
-  // Minimum 90 min
+  if (data.to_elevator !== 'ja' && toFloor >= 2) {
+    workMinutes += (toFloor - 1) * 25;
+  }
+
   workMinutes = Math.max(90, workMinutes);
-  const workHours = Math.round((workMinutes / 60) * 2) / 2; // round to 0.5
+  const workHours = Math.round((workMinutes / 60) * 2) / 2;
 
-  // Drive time (both ways roughly, or one way as given)
   const driveHours = Math.round((driveMinutes / 60) * 2) / 2;
-
   const totalHours = workHours + driveHours;
 
   let basePrice = hourly * totalHours;
 
-  // Heavy lift
   let heavyCost = 0;
-  if (data.heavy === true || data.heavy === 'on') {
-    heavyCost = 1000;
-  }
+  if (data.heavy === true || data.heavy === 'on') heavyCost = 1000;
 
-  // OB 50% on weekends and red days
   const ob = isWeekendOrRed(data.date);
   if (ob) basePrice *= 1.5;
 
