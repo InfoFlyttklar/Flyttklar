@@ -40,7 +40,7 @@ export function isWeekendOrRed(dateStr) {
 // - Base ~2.5–3 min per m³ for loading+unloading with good access
 // - Stairs without elevator: +35–50 min per floor for the load/unload phase
 // - High floors (4–5+) without elevator can add several hours
-export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCounty = '') {
+export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCounty = '', toCounty = '') {
   const kvm = Number(data.kvm) || 0;
   const fromFloor = Number(data.from_floor) || 0;
   const toFloor = Number(data.to_floor) || 0;
@@ -133,17 +133,23 @@ export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCoun
   const ob = isWeekendOrRed(data.date);
   if (ob) basePrice *= 1.5;
 
-  // Milersättning: 40 kr per mil per truck
-  // Only if origin is outside Stockholms län OR distance > 50 mil (500 km)
+  // Milersättning – distanceKm already includes full route from Stockholm home base when needed
   const distanceMil = distanceKm / 10;
-  const outsideStockholm = fromCounty && !fromCounty.toLowerCase().includes('stockholm');
-  const longDistance = distanceMil > 50;
+  // Mileage only for long jobs (quote.js already applied the 50 mil rule)
+  const needsMileage = distanceMil >= 50;
+
   let mileageCost = 0;
-  if (outsideStockholm || longDistance) {
+  if (needsMileage) {
     mileageCost = Math.round(distanceMil * 40 * trucks);
   }
 
-  const total = Math.round(basePrice + heavyCost + mileageCost);
+  const finalDriveHours = driveHours;
+  const finalTotalHours = workHours + finalDriveHours;
+
+  let finalBase = hourly * finalTotalHours;
+  if (ob) finalBase *= 1.5;
+
+  const total = Math.round(finalBase + heavyCost + mileageCost);
 
   return {
     cubics,
@@ -152,8 +158,9 @@ export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCoun
     hourly,
     workHours,
     driveMinutes,
-    driveHours,
-    totalHours,
+    driveHours: finalDriveHours,
+    totalHours: finalTotalHours,
+    returnTrip: needsReturn,
     heavyCost,
     mileageCost,
     distanceKm,
@@ -162,7 +169,7 @@ export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCoun
     total,
     breakdown: {
       work: Math.round(hourly * workHours * (ob ? 1.5 : 1)),
-      drive: Math.round(hourly * driveHours * (ob ? 1.5 : 1)),
+      drive: Math.round(hourly * finalDriveHours * (ob ? 1.5 : 1)),
       heavy: heavyCost,
       mileage: mileageCost
     }
