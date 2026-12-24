@@ -17,7 +17,9 @@ export function isWeekendOrRed(dateStr) {
 
 export function calculatePrice(data, driveMinutes = 25) {
   const kvm = Number(data.kvm) || 0;
-  const floor = Number(data.floor) || 0;
+  const fromFloor = Number(data.from_floor) || 0;
+  const toFloor = Number(data.to_floor) || 0;
+  const floor = Math.max(fromFloor, toFloor); // worst floor drives difficulty
   let cubics = kvm * 0.4;
 
   // Volume adjustment
@@ -34,20 +36,27 @@ export function calculatePrice(data, driveMinutes = 25) {
 
   cubics = Math.max(4, Math.round(cubics * 10) / 10);
 
-  // Elevator efficiency
-  let elevatorFactor = 1;
-  if (data.elevator === 'ja') {
-    if (data.elevator_size === 'stor') elevatorFactor = 0.7;
-    else if (data.elevator_size === 'medium') elevatorFactor = 0.85;
-    else elevatorFactor = 0.95;
-  } else if (floor >= 2) {
-    elevatorFactor = 1.25 + (floor - 2) * 0.08;
+  // Elevator efficiency – use the worse of from/to
+  function elevFactor(hasElev, size, fl) {
+    if (hasElev === 'ja') {
+      if (size === 'stor') return 0.7;
+      if (size === 'medium') return 0.85;
+      return 0.95;
+    }
+    if (fl >= 2) return 1.25 + (fl - 2) * 0.08;
+    return 1;
   }
+  const fromElevF = elevFactor(data.from_elevator, data.from_elevator_size, fromFloor);
+  const toElevF = elevFactor(data.to_elevator, data.to_elevator_size, toFloor);
+  const elevatorFactor = Math.max(fromElevF, toElevF);
 
-  // Housing type factor
-  let housingFactor = 1;
-  if (data.housing_type === 'radhus') housingFactor = 1.1;
-  if (data.housing_type === 'villa') housingFactor = 1.25;
+  // Housing type factor – use the more demanding
+  function housFactor(t) {
+    if (t === 'villa') return 1.25;
+    if (t === 'radhus') return 1.1;
+    return 1;
+  }
+  const housingFactor = Math.max(housFactor(data.from_housing_type), housFactor(data.to_housing_type));
 
   // Determine crew + trucks based on rules
   let movers = 2;
