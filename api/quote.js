@@ -19,30 +19,38 @@ export default async function handler(req, res) {
       ...data
     };
 
-    // Real driving time via free geocoding + OSRM
+    // Real driving time + distance + county via Nominatim + OSRM
     let driveMinutes = 30;
+    let distanceKm = 0;
+    let fromCounty = '';
     try {
       const geo = async (addr) => {
-        const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(addr + ', Sweden');
+        const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=' + encodeURIComponent(addr + ', Sweden');
         const r = await fetch(url, { headers: { 'User-Agent': 'FlyttKlar/1.0' } });
         const j = await r.json();
         if (!j || !j[0]) return null;
-        return { lat: j[0].lat, lon: j[0].lon };
+        return {
+          lat: j[0].lat,
+          lon: j[0].lon,
+          county: (j[0].address && (j[0].address.county || j[0].address.state)) || ''
+        };
       };
       const [a, b] = await Promise.all([geo(data.from), geo(data.to)]);
+      if (a) fromCounty = a.county || '';
       if (a && b) {
         const routeUrl = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`;
         const rr = await fetch(routeUrl);
         const rj = await rr.json();
         if (rj.routes && rj.routes[0]) {
           driveMinutes = Math.round(rj.routes[0].duration / 60);
+          distanceKm = Math.round(rj.routes[0].distance / 1000);
         }
       }
     } catch (e) {
       console.error('Drive time lookup failed', e);
     }
 
-    const price = calculatePrice(data, driveMinutes);
+    const price = calculatePrice(data, driveMinutes, distanceKm, fromCounty);
     offerData.price = price;
 
     const token = Buffer.from(JSON.stringify(offerData)).toString('base64url');
