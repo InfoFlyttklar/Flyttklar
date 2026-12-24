@@ -48,28 +48,23 @@
     .moving-box {
       position: absolute;
       bottom: -140px;
-      will-change: transform;
-    }
-    .moving-box .box-inner {
-      width: 100%;
-      height: 100%;
-      position: relative;
       animation: rise linear infinite;
     }
     .moving-box .box-body {
       position: absolute;
       inset: 0;
-      background: linear-gradient(160deg, rgba(180, 140, 90, 0.45), rgba(140, 100, 60, 0.3));
-      border: 1.5px solid rgba(120, 85, 50, 0.5);
+      background: linear-gradient(160deg, rgba(180, 140, 90, 0.5), rgba(140, 100, 60, 0.35));
+      border: 1.5px solid rgba(120, 85, 50, 0.55);
       border-radius: 3px;
     }
-    .moving-box .flap-left, .moving-box .flap-right {
+    .moving-box .flap-left,
+    .moving-box .flap-right {
       position: absolute;
       top: -8px;
       height: 10px;
       width: 48%;
-      background: linear-gradient(to bottom, rgba(200, 160, 110, 0.55), rgba(160, 120, 70, 0.35));
-      border: 1px solid rgba(120, 85, 50, 0.4);
+      background: linear-gradient(to bottom, rgba(200, 160, 110, 0.6), rgba(160, 120, 70, 0.4));
+      border: 1px solid rgba(120, 85, 50, 0.45);
     }
     .moving-box .flap-left { left: 2%; transform: skewX(-8deg); }
     .moving-box .flap-right { right: 2%; transform: skewX(8deg); }
@@ -83,24 +78,24 @@
     @keyframes rise {
       0%   { transform: translateY(0) rotate(var(--tilt, 0deg)); opacity: 0; }
       8%   { opacity: 0.7; }
-      88%  { opacity: 0.5; }
-      100% { transform: translateY(-125vh) rotate(var(--tilt, 0deg)); opacity: 0; }
+      85%  { opacity: 0.5; }
+      100% { transform: translateY(-115vh) rotate(var(--tilt, 0deg)); opacity: 0; }
     }
-    .content-wrap { position: relative; z-index: 1; }
+        .content-wrap { position: relative; z-index: 1; }
   </style>
 </head>
 <body class="antialiased">
-  <div class="bg-boxes" aria-hidden="true" id="bg-boxes">
-    <div class="moving-box" style="left:6%; width:78px; height:58px; --tilt:-14deg; "><div class="box-inner" style="animation-duration:22s;animation-delay:0s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:18%; width:68px; height:50px; --tilt:10deg; "><div class="box-inner" style="animation-duration:26s;animation-delay:3s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:32%; width:88px; height:66px; --tilt:-8deg; "><div class="box-inner" style="animation-duration:24s;animation-delay:7s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:46%; width:74px; height:55px; --tilt:16deg; "><div class="box-inner" style="animation-duration:28s;animation-delay:1s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:58%; width:82px; height:62px; --tilt:-5deg; "><div class="box-inner" style="animation-duration:23s;animation-delay:5s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:72%; width:70px; height:52px; --tilt:12deg; "><div class="box-inner" style="animation-duration:27s;animation-delay:9s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:84%; width:86px; height:64px; --tilt:-11deg; "><div class="box-inner" style="animation-duration:25s;animation-delay:2s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:12%; width:64px; height:48px; --tilt:7deg; "><div class="box-inner" style="animation-duration:29s;animation-delay:11s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:38%; width:76px; height:57px; --tilt:-9deg; "><div class="box-inner" style="animation-duration:21s;animation-delay:13s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
-    <div class="moving-box" style="left:64%; width:80px; height:60px; --tilt:4deg; "><div class="box-inner" style="animation-duration:26s;animation-delay:15s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div></div>
+  <div class="bg-boxes" aria-hidden="true">
+    <div class="moving-box" style="left:6%; width:78px; height:58px; --tilt:-14deg; animation-duration:22s; animation-delay:0s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:18%; width:68px; height:50px; --tilt:10deg; animation-duration:26s; animation-delay:3s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:32%; width:88px; height:66px; --tilt:-8deg; animation-duration:24s; animation-delay:7s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:46%; width:74px; height:55px; --tilt:16deg; animation-duration:28s; animation-delay:1s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:58%; width:82px; height:62px; --tilt:-5deg; animation-duration:23s; animation-delay:5s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:72%; width:70px; height:52px; --tilt:12deg; animation-duration:27s; animation-delay:9s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:84%; width:86px; height:64px; --tilt:-11deg; animation-duration:25s; animation-delay:2s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:12%; width:64px; height:48px; --tilt:7deg; animation-duration:29s; animation-delay:11s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:38%; width:76px; height:57px; --tilt:-9deg; animation-duration:21s; animation-delay:13s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
+    <div class="moving-box" style="left:64%; width:80px; height:60px; --tilt:4deg; animation-duration:26s; animation-delay:15s;"><div class="flap-left"></div><div class="flap-right"></div><div class="box-body"></div><div class="tape"></div></div>
   </div>
   <div class="content-wrap">
   <div class="max-w-2xl mx-auto px-4 py-12 md:py-16">
@@ -263,73 +258,50 @@
 
 
 
-    // Keep the rising animation. Add a gentle, slow mouse push on top.
-    document.querySelectorAll('.moving-box').forEach(box => {
-      let inner = box.querySelector('.box-inner');
-      if (!inner) {
-        inner = document.createElement('div');
-        inner.className = 'box-inner';
-        while (box.firstChild) inner.appendChild(box.firstChild);
-        box.appendChild(inner);
-      }
-      // Make sure rise animation runs on the inner element
-      const dur = box.style.animationDuration || getComputedStyle(box).animationDuration;
-      const del = box.style.animationDelay || getComputedStyle(box).animationDelay;
-      inner.style.animation = 'rise linear infinite';
-      if (dur && dur !== '0s') inner.style.animationDuration = dur;
-      if (del && del !== '0s') inner.style.animationDelay = del;
-      box.style.animation = 'none';
-    });
 
+    // Gentle mouse push using CSS variable so it doesn't fight the rise animation
     const boxes = document.querySelectorAll('.moving-box');
     const state = new Map();
     boxes.forEach(box => state.set(box, { x: 0, y: 0, vx: 0, vy: 0 }));
 
     let mouseX = -9999, mouseY = -9999;
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
+    document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
 
     function updateBoxes() {
       boxes.forEach(box => {
-        const inner = box.querySelector('.box-inner');
-        if (!inner) return;
         const s = state.get(box);
-        const rect = inner.getBoundingClientRect();
+        const rect = box.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         const dx = mouseX - cx;
         const dy = mouseY - cy;
         const dist = Math.hypot(dx, dy);
 
-        // Very gentle push only when close
-        const radius = 160;
-        if (dist < radius && dist > 6) {
-          const force = Math.pow((radius - dist) / radius, 2) * 0.35;
+        const radius = 150;
+        if (dist < radius && dist > 8) {
+          const force = Math.pow((radius - dist) / radius, 2) * 0.25;
           const angle = Math.atan2(dy, dx);
           s.vx -= Math.cos(angle) * force;
           s.vy -= Math.sin(angle) * force;
         }
 
-        // Strong damping + soft return so it stays calm
-        s.vx *= 0.94;
-        s.vy *= 0.94;
-        s.vx += -s.x * 0.008;
-        s.vy += -s.y * 0.008;
-
+        s.vx *= 0.95;
+        s.vy *= 0.95;
+        s.vx += -s.x * 0.01;
+        s.vy += -s.y * 0.01;
         s.x += s.vx;
         s.y += s.vy;
 
-        // Keep the offset small so they still mostly rise in place
-        const max = 90;
+        const max = 70;
         const mag = Math.hypot(s.x, s.y);
         if (mag > max) {
           s.x = (s.x / mag) * max;
           s.y = (s.y / mag) * max;
         }
 
-        box.style.transform = `translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px)`;
+        // Apply as margin so it composes with the animation transform
+        box.style.marginLeft = s.x.toFixed(1) + 'px';
+        box.style.marginTop = s.y.toFixed(1) + 'px';
       });
       requestAnimationFrame(updateBoxes);
     }
