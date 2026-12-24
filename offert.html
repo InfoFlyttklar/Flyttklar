@@ -262,70 +262,75 @@
 
 
 
-    // Completely free boxes – mouse can push them anywhere, slowly and smoothly
-    const boxes = document.querySelectorAll('.moving-box');
-    const state = new Map();
 
-    boxes.forEach((box, i) => {
-      // Start them scattered across the screen
-      const x = (0.08 + (i * 0.09) % 0.85) * window.innerWidth;
-      const y = (0.15 + ((i * 0.17) % 0.7)) * window.innerHeight;
-      state.set(box, { x, y, vx: 0, vy: 0 });
+    // Keep the rising animation. Add a gentle, slow mouse push on top.
+    document.querySelectorAll('.moving-box').forEach(box => {
+      let inner = box.querySelector('.box-inner');
+      if (!inner) {
+        inner = document.createElement('div');
+        inner.className = 'box-inner';
+        while (box.firstChild) inner.appendChild(box.firstChild);
+        box.appendChild(inner);
+      }
+      // Make sure rise animation runs on the inner element
+      const dur = box.style.animationDuration || getComputedStyle(box).animationDuration;
+      const del = box.style.animationDelay || getComputedStyle(box).animationDelay;
+      inner.style.animation = 'rise linear infinite';
+      if (dur && dur !== '0s') inner.style.animationDuration = dur;
+      if (del && del !== '0s') inner.style.animationDelay = del;
       box.style.animation = 'none';
-      box.style.bottom = 'auto';
-      box.style.left = '0';
-      box.style.top = '0';
-      const inner = box.querySelector('.box-inner');
-      if (inner) inner.style.animation = 'none';
     });
 
+    const boxes = document.querySelectorAll('.moving-box');
+    const state = new Map();
+    boxes.forEach(box => state.set(box, { x: 0, y: 0, vx: 0, vy: 0 }));
+
     let mouseX = -9999, mouseY = -9999;
-    let lastMouseX = -9999, lastMouseY = -9999;
     document.addEventListener('mousemove', (e) => {
-      lastMouseX = mouseX;
-      lastMouseY = mouseY;
       mouseX = e.clientX;
       mouseY = e.clientY;
     });
 
     function updateBoxes() {
-      const mouseSpeed = Math.hypot(mouseX - lastMouseX, mouseY - lastMouseY);
-
       boxes.forEach(box => {
+        const inner = box.querySelector('.box-inner');
+        if (!inner) return;
         const s = state.get(box);
-        const rect = box.getBoundingClientRect();
-        const cx = s.x + rect.width / 2;
-        const cy = s.y + rect.height / 2;
+        const rect = inner.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
         const dx = mouseX - cx;
         const dy = mouseY - cy;
         const dist = Math.hypot(dx, dy);
 
-        // Only push if mouse is close AND moving relatively slowly (so fast mouse jumps over)
-        const radius = 140;
-        if (dist < radius && dist > 4 && mouseSpeed < 28) {
-          const force = (1 - dist / radius) * 0.55;
+        // Very gentle push only when close
+        const radius = 160;
+        if (dist < radius && dist > 6) {
+          const force = Math.pow((radius - dist) / radius, 2) * 0.35;
           const angle = Math.atan2(dy, dx);
-          s.vx -= Math.cos(angle) * force * 8;
-          s.vy -= Math.sin(angle) * force * 8;
+          s.vx -= Math.cos(angle) * force;
+          s.vy -= Math.sin(angle) * force;
         }
 
-        // Gentle damping – they coast and slowly stop
-        s.vx *= 0.965;
-        s.vy *= 0.965;
+        // Strong damping + soft return so it stays calm
+        s.vx *= 0.94;
+        s.vy *= 0.94;
+        s.vx += -s.x * 0.008;
+        s.vy += -s.y * 0.008;
 
         s.x += s.vx;
         s.y += s.vy;
 
-        // Soft screen bounds
-        const pad = 20;
-        if (s.x < pad) { s.x = pad; s.vx *= -0.3; }
-        if (s.y < pad) { s.y = pad; s.vy *= -0.3; }
-        if (s.x > window.innerWidth - rect.width - pad) { s.x = window.innerWidth - rect.width - pad; s.vx *= -0.3; }
-        if (s.y > window.innerHeight - rect.height - pad) { s.y = window.innerHeight - rect.height - pad; s.vy *= -0.3; }
+        // Keep the offset small so they still mostly rise in place
+        const max = 90;
+        const mag = Math.hypot(s.x, s.y);
+        if (mag > max) {
+          s.x = (s.x / mag) * max;
+          s.y = (s.y / mag) * max;
+        }
 
-        box.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.vx * 0.4}deg)`;
+        box.style.transform = `translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px)`;
       });
-
       requestAnimationFrame(updateBoxes);
     }
     updateBoxes();
