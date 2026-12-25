@@ -274,6 +274,37 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+  
+    .address-suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 12px;
+      margin-top: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .address-suggestions div {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .address-suggestions div:hover {
+      background: rgba(34, 211, 238, 0.15);
+    }
+    .address-suggestions div:last-child {
+      border-bottom: none;
+    }
+    .address-wrap {
+      position: relative;
+    }
+
   </style>
 </head>
 <body class="text-white antialiased">
@@ -874,7 +905,7 @@
                 <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏘️</div><div class="text-xs">Radhus</div></div></label>
                 <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏠</div><div class="text-xs">Annat</div></div></label>
               </div>
-              <input type="text" name="from" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3" oninput="checkFromComplete()">
+              <div class="address-wrap mb-3"><input type="text" name="from" id="from-address" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete(); searchAddress(this, 'from-suggestions')" autocomplete="off"><div id="from-suggestions" class="address-suggestions hidden"></div></div>
               <div class="grid sm:grid-cols-3 gap-3">
                 <input type="number" name="kvm" required min="10" placeholder="kvm" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete()">
                 <input type="number" name="from_floor" required min="0" placeholder="Våning" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete()">
@@ -903,7 +934,7 @@
                 <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏘️</div><div class="text-xs">Radhus</div></div></label>
                 <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏠</div><div class="text-xs">Annat</div></div></label>
               </div>
-              <input type="text" name="to" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3">
+              <div class="address-wrap mb-3"><input type="text" name="to" id="to-address" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="searchAddress(this, 'to-suggestions')" autocomplete="off"><div id="to-suggestions" class="address-suggestions hidden"></div></div>
               <div class="grid sm:grid-cols-2 gap-3">
                 <input type="number" name="to_floor" required min="0" placeholder="Våning" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500">
                 <select name="to_elevator" required class="form-input px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize('to')">
@@ -1443,6 +1474,57 @@
         else wrap.classList.add('hidden');
       }
     }
+
+  
+    let addressTimeout;
+    async function searchAddress(input, suggestionsId) {
+      const query = input.value.trim();
+      const box = document.getElementById(suggestionsId);
+      if (!box) return;
+
+      clearTimeout(addressTimeout);
+      if (query.length < 3) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      addressTimeout = setTimeout(async () => {
+        try {
+          const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=se&q=' + encodeURIComponent(query);
+          const res = await fetch(url, { headers: { 'User-Agent': 'FlyttKlar/1.0' } });
+          const data = await res.json();
+
+          if (!data || data.length === 0) {
+            box.classList.add('hidden');
+            return;
+          }
+
+          box.innerHTML = data.map(item => {
+            const display = item.display_name.split(',').slice(0, 3).join(',');
+            return '<div onclick="selectAddress(\'' + suggestionsId + '\', \'' + display.replace(/'/g, "\\'") + '\')">' + display + '</div>';
+          }).join('');
+          box.classList.remove('hidden');
+        } catch (e) {
+          box.classList.add('hidden');
+        }
+      }, 300);
+    }
+
+    function selectAddress(suggestionsId, value) {
+      const inputId = suggestionsId.replace('-suggestions', '-address');
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(suggestionsId);
+      if (input) input.value = value;
+      if (box) box.classList.add('hidden');
+      if (inputId === 'from-address') checkFromComplete();
+    }
+
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.address-wrap')) {
+        document.querySelectorAll('.address-suggestions').forEach(b => b.classList.add('hidden'));
+      }
+    });
 
   </script>
 </body>
