@@ -135,8 +135,8 @@ export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCoun
 
   // Milersättning – distanceKm already includes full route from Stockholm home base when needed
   const distanceMil = distanceKm / 10;
-  // Mileage only for long jobs (quote.js already applied the 50 mil rule)
-  const needsMileage = distanceMil >= 50;
+  // Mileage only when distance >= 50 km
+  const needsMileage = distanceKm >= 50;
 
   let mileageCost = 0;
   if (needsMileage) {
