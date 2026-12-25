@@ -63,7 +63,7 @@ export default async function handler(req, res) {
         }
 
         // Only do full Stockholm loop if distance is long
-        if (stockholm && distanceKm >= 500) {
+        if (stockholm && distanceKm >= 50) {
           const coords = [stockholm, a, b, stockholm].map(p => p.lon + ',' + p.lat).join(';');
           const full = await route(coords);
           if (full) {
