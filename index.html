@@ -788,8 +788,6 @@
           <p class="text-gray-400">Fyll i uppgifterna nedan. Vi skickar en offert med fast pris till din mejl direkt.</p>
         </div>
 
-        <div class="lg:pr-80">
-        <div class="flex-1">
         <form id="quote-form" class="space-y-6" onsubmit="handleSubmit(event)">
           <!-- Progress -->
           <div class="flex items-center justify-center gap-2 mb-8">
@@ -1001,19 +999,6 @@
 
           <div id="form-message" class="hidden text-center py-4 rounded-xl"></div>
         </form>
-        </div>
-      </div>
-
-      <!-- Fixed right summary panel -->
-      <div class="hidden lg:block fixed right-0 top-0 h-screen w-72 bg-[#0c1220] border-l border-white/10 p-6 overflow-y-auto z-40">
-        <div class="flex items-center justify-between mb-6">
-          <h4 class="font-semibold text-lg">Din förfrågan</h4>
-          <span class="text-xs bg-cyan-500/20 text-cyan-400 px-2 py-1 rounded-full">Utkast</span>
-        </div>
-        <div id="summary-content" class="space-y-4 text-sm">
-          <p class="text-gray-500 text-xs">Fyll i formuläret för att se sammanfattning</p>
-        </div>
-      </div>
 
         <!-- Success message -->
         <div id="success-msg" class="hidden glass-strong rounded-3xl p-10 text-center mt-6">
@@ -1422,74 +1407,6 @@
         else wrap.classList.add('hidden');
       }
     }
-
-  
-    function updateSummary() {
-      const form = document.getElementById('quote-form');
-      if (!form) return;
-      const data = new FormData(form);
-      const get = (name) => data.get(name) || '';
-
-      const serviceMap = { flytt: 'Flytthjälp', stadning: 'Flyttstädning', paket: 'Flytt + Städ' };
-      const housingMap = { lagenhet: 'Lägenhet', villa: 'Villa', radhus: 'Radhus', annat: 'Annat' };
-      const volumeMap = { few: 'Några möbler', half: 'Hälften', most: 'Nästan allt', unsure: 'Osäker' };
-
-      let html = '';
-
-      const custType = get('customer_type');
-      if (custType) {
-        html += '<div><div class="text-xs text-gray-500">KUNDTYP</div><div>' + (custType === 'privat' ? 'Privatperson' : 'Företag') + '</div></div>';
-      }
-
-      const service = get('service');
-      if (service) {
-        html += '<div><div class="text-xs text-gray-500">TJÄNST</div><div class="text-cyan-400">' + (serviceMap[service] || service) + '</div></div>';
-      }
-
-      const from = get('from');
-      if (from) {
-        const fromH = housingMap[get('from_housing_type')] || '';
-        const fromF = get('from_floor');
-        const fromE = get('from_elevator') === 'ja' ? 'Hiss' : (get('from_elevator') === 'nej' ? 'Ingen hiss' : '');
-        html += '<div><div class="text-xs text-gray-500">FRÅN</div><div>' + from + '</div>';
-        if (fromH || fromF) html += '<div class="text-xs text-gray-400">' + [fromH, fromF ? 'Vån ' + fromF : '', fromE].filter(Boolean).join(' · ') + '</div>';
-        html += '</div>';
-      }
-
-      const to = get('to');
-      if (to) {
-        const toH = housingMap[get('to_housing_type')] || '';
-        const toF = get('to_floor');
-        const toE = get('to_elevator') === 'ja' ? 'Hiss' : (get('to_elevator') === 'nej' ? 'Ingen hiss' : '');
-        html += '<div><div class="text-xs text-gray-500">TILL</div><div>' + to + '</div>';
-        if (toH || toF) html += '<div class="text-xs text-gray-400">' + [toH, toF ? 'Vån ' + toF : '', toE].filter(Boolean).join(' · ') + '</div>';
-        html += '</div>';
-      }
-
-      const date = get('date');
-      if (date) {
-        html += '<div><div class="text-xs text-gray-500">DATUM</div><div>' + date + '</div></div>';
-      }
-
-      const kvm = get('kvm');
-      if (kvm) {
-        html += '<div><div class="text-xs text-gray-500">BOAREA</div><div>' + kvm + ' m²</div></div>';
-      }
-
-      const vol = get('volume');
-      if (vol) {
-        html += '<div><div class="text-xs text-gray-500">OMFATTNING</div><div>' + (volumeMap[vol] || vol) + '</div></div>';
-      }
-
-      const summary = document.getElementById('summary-content');
-      if (summary) {
-        summary.innerHTML = html || '<p class="text-gray-500 text-xs">Fyll i formuläret för att se sammanfattning</p>';
-      }
-    }
-
-    // Update summary on any input change
-    document.getElementById('quote-form')?.addEventListener('input', updateSummary);
-    document.getElementById('quote-form')?.addEventListener('change', updateSummary);
 
   </script>
 </body>
