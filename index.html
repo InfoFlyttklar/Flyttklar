@@ -948,14 +948,22 @@
 
             <div class="glass rounded-2xl p-5">
               <label class="block text-sm text-gray-300 mb-2">Förråd / vind / källare?</label>
-              <select name="has_storage" class="form-input w-full px-4 py-3 rounded-xl text-white mb-3">
+              <select name="has_storage" id="has_storage" class="form-input w-full px-4 py-3 rounded-xl text-white mb-3" onchange="toggleStorage()">
                 <option value="nej">Nej</option>
                 <option value="ja">Ja</option>
               </select>
+              <div id="storage-kvm-wrap" class="hidden mb-4">
+                <input type="number" name="storage_kvm" min="1" placeholder="Hur många kvm?" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+              </div>
+
               <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" name="heavy" class="accent-cyan-500 w-4 h-4">
+                <input type="checkbox" name="heavy" id="heavy" class="accent-cyan-500 w-4 h-4" onchange="toggleHeavy()">
                 <span class="text-sm">Tunga lyft (piano, kassaskåp etc.)</span>
               </label>
+              <div id="heavy-wrap" class="hidden mt-3">
+                <input type="text" name="heavy_weight" placeholder="Ungefärlig vikt (kg)" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+                <p class="text-xs text-gray-500 mt-1">100+ kg räknas som tungt lyft</p>
+              </div>
             </div>
 
             <div class="flex justify-between mt-8">
@@ -1363,6 +1371,24 @@
       const wrap = document.getElementById(which + '-elevator-size-wrap');
       if (sel && wrap) {
         if (sel.value === 'ja') wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
+      }
+    }
+
+  
+    function toggleStorage() {
+      const sel = document.getElementById('has_storage');
+      const wrap = document.getElementById('storage-kvm-wrap');
+      if (sel && wrap) {
+        if (sel.value === 'ja') wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
+      }
+    }
+    function toggleHeavy() {
+      const cb = document.getElementById('heavy');
+      const wrap = document.getElementById('heavy-wrap');
+      if (cb && wrap) {
+        if (cb.checked) wrap.classList.remove('hidden');
         else wrap.classList.add('hidden');
       }
     }
