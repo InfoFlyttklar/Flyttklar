@@ -1254,8 +1254,13 @@
 
         if (!res.ok) throw new Error(result.error || 'Något gick fel');
 
-        form.classList.add('hidden');
-        document.getElementById('success-msg').classList.remove('hidden');
+        const msg = document.getElementById('form-message');
+        if (msg) {
+          msg.className = 'text-center py-6 rounded-xl bg-cyan-500/20 text-cyan-300';
+          msg.innerHTML = '<div class="text-lg font-semibold mb-2">Offert skickad!</div><p>Kolla din mejl (och skräpposten).</p>';
+          msg.classList.remove('hidden');
+        }
+        form.querySelectorAll('.form-step').forEach(s => s.classList.add('hidden'));
       } catch (err) {
         alert('Kunde inte skicka förfrågan: ' + err.message);
         btn.disabled = false;
@@ -1354,6 +1359,37 @@
     }
 
     function nextStep() {
+      const current = document.querySelector('.form-step[data-step="' + currentStep + '"]');
+      if (!current) return;
+      
+      // Check required fields in current step
+      const required = current.querySelectorAll('[required]');
+      let valid = true;
+      required.forEach(field => {
+        if (!field.value || (field.type === 'radio' && !current.querySelector('[name="' + field.name + '"]:checked'))) {
+          valid = false;
+          field.classList.add('border-red-500');
+        } else {
+          field.classList.remove('border-red-500');
+        }
+      });
+      
+      // Special check for radio groups
+      const radioGroups = {};
+      current.querySelectorAll('input[type="radio"][required]').forEach(r => {
+        radioGroups[r.name] = true;
+      });
+      for (const name in radioGroups) {
+        if (!current.querySelector('[name="' + name + '"]:checked')) {
+          valid = false;
+        }
+      }
+
+      if (!valid) {
+        alert('Fyll i alla obligatoriska fält');
+        return;
+      }
+
       if (currentStep < totalSteps) showStep(currentStep + 1);
     }
     function prevStep() {
