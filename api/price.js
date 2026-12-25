@@ -160,7 +160,7 @@ export function calculatePrice(data, driveMinutes = 30, distanceKm = 0, fromCoun
     driveMinutes,
     driveHours: finalDriveHours,
     totalHours: finalTotalHours,
-    returnTrip: needsReturn,
+    returnTrip: needsMileage,
     heavyCost,
     mileageCost,
     distanceKm,
