@@ -251,6 +251,29 @@
     .step-dot.done { background: rgba(34,211,238,0.2); color: #22d3ee; border-color: #22d3ee; }
     .step-line { width: 24px; height: 2px; background: rgba(255,255,255,0.1); }
 
+  
+    .form-step {
+      animation: slideIn 0.35s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .form-step.slide-out {
+      animation: slideOut 0.25s ease-in forwards;
+    }
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(-30px); }
+    }
+    #to-section {
+      animation: fadeSlideUp 0.4s ease-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
   </style>
 </head>
 <body class="text-white antialiased">
@@ -846,10 +869,10 @@
             <div class="glass rounded-2xl p-5 mb-4">
               <div class="text-sm font-semibold text-cyan-300 mb-4">Från-adress</div>
               <div class="grid sm:grid-cols-4 gap-3 mb-4">
-                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="lagenhet" class="peer sr-only" checked><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Lägenhet</div></label>
-                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="villa" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Villa</div></label>
-                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Radhus</div></label>
-                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Annat</div></label>
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="lagenhet" class="peer sr-only" checked><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏢</div><div class="text-xs">Lägenhet</div></div></label>
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="villa" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏡</div><div class="text-xs">Villa</div></div></label>
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏘️</div><div class="text-xs">Radhus</div></div></label>
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏠</div><div class="text-xs">Annat</div></div></label>
               </div>
               <input type="text" name="from" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3" oninput="checkFromComplete()">
               <div class="grid sm:grid-cols-3 gap-3">
@@ -875,10 +898,10 @@
             <div id="to-section" class="glass rounded-2xl p-5 hidden">
               <div class="text-sm font-semibold text-cyan-300 mb-4">Till-adress</div>
               <div class="grid sm:grid-cols-4 gap-3 mb-4">
-                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="lagenhet" class="peer sr-only" checked><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Lägenhet</div></label>
-                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="villa" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Villa</div></label>
-                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Radhus</div></label>
-                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Annat</div></label>
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="lagenhet" class="peer sr-only" checked><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏢</div><div class="text-xs">Lägenhet</div></div></label>
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="villa" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏡</div><div class="text-xs">Villa</div></div></label>
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏘️</div><div class="text-xs">Radhus</div></div></label>
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏠</div><div class="text-xs">Annat</div></div></label>
               </div>
               <input type="text" name="to" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3">
               <div class="grid sm:grid-cols-2 gap-3">
@@ -1292,9 +1315,22 @@
     const totalSteps = 5;
 
     function showStep(n) {
-      document.querySelectorAll('.form-step').forEach(el => el.classList.add('hidden'));
-      const step = document.querySelector('.form-step[data-step="' + n + '"]');
-      if (step) step.classList.remove('hidden');
+      const current = document.querySelector('.form-step:not(.hidden)');
+      const next = document.querySelector('.form-step[data-step="' + n + '"]');
+      
+      if (current && current !== next) {
+        current.classList.add('slide-out');
+        setTimeout(() => {
+          current.classList.add('hidden');
+          current.classList.remove('slide-out');
+          if (next) {
+            next.classList.remove('hidden');
+          }
+        }, 200);
+      } else if (next) {
+        next.classList.remove('hidden');
+      }
+
       document.querySelectorAll('.step-dot').forEach(dot => {
         const s = parseInt(dot.dataset.step);
         dot.classList.remove('active', 'done');
