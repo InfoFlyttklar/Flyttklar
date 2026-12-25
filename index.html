@@ -239,6 +239,18 @@
     #mobile-menu.open {
       max-height: 420px;
     }
+  
+    .step-dot {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600;
+      background: rgba(255,255,255,0.08); color: #9ca3af;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+    .step-dot.active { background: #22d3ee; color: #0f172a; border-color: #22d3ee; }
+    .step-dot.done { background: rgba(34,211,238,0.2); color: #22d3ee; border-color: #22d3ee; }
+    .step-line { width: 24px; height: 2px; background: rgba(255,255,255,0.1); }
+
   </style>
 </head>
 <body class="text-white antialiased">
@@ -753,296 +765,203 @@
           <p class="text-gray-400">Fyll i uppgifterna nedan. Vi skickar en offert med fast pris till din mejl direkt.</p>
         </div>
 
-        <form id="quote-form" class="glass-strong rounded-3xl p-6 md:p-8 space-y-6" onsubmit="handleSubmit(event)">
-          
-          <!-- Service type -->
-          <div>
-            <label class="block text-sm font-medium text-gray-300 mb-3">Vad behöver du hjälp med? *</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <form id="quote-form" class="space-y-6" onsubmit="handleSubmit(event)">
+          <!-- Progress -->
+          <div class="flex items-center justify-center gap-2 mb-8">
+            <div class="step-dot active" data-step="1">1</div>
+            <div class="step-line"></div>
+            <div class="step-dot" data-step="2">2</div>
+            <div class="step-line"></div>
+            <div class="step-dot" data-step="3">3</div>
+            <div class="step-line"></div>
+            <div class="step-dot" data-step="4">4</div>
+            <div class="step-line"></div>
+            <div class="step-dot" data-step="5">5</div>
+          </div>
+
+          <!-- STEP 1: Vem -->
+          <div class="form-step" data-step="1">
+            <h3 class="text-xl font-semibold mb-2">Vem ska flytta?</h3>
+            <p class="text-gray-400 text-sm mb-6">Välj kundtyp</p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="cursor-pointer">
+                <input type="radio" name="customer_type" value="privat" class="peer sr-only" checked>
+                <div class="glass rounded-2xl p-6 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition">
+                  <div class="text-3xl mb-2">👤</div>
+                  <div class="font-medium">Privatperson</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="customer_type" value="foretag" class="peer sr-only">
+                <div class="glass rounded-2xl p-6 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition">
+                  <div class="text-3xl mb-2">🏢</div>
+                  <div class="font-medium">Företag</div>
+                </div>
+              </label>
+            </div>
+            <div class="flex justify-end mt-8">
+              <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Tjänst -->
+          <div class="form-step hidden" data-step="2">
+            <h3 class="text-xl font-semibold mb-2">Vad behöver du hjälp med?</h3>
+            <p class="text-gray-400 text-sm mb-6">Välj tjänst</p>
+            <div class="grid sm:grid-cols-3 gap-4">
               <label class="cursor-pointer">
                 <input type="radio" name="service" value="flytt" class="peer sr-only" checked>
-                <div class="glass rounded-xl p-4 text-center peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 border border-transparent transition">
+                <div class="glass rounded-2xl p-5 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition">
                   <div class="font-medium">Flytthjälp</div>
+                  <div class="text-xs text-gray-400 mt-1">Bärhjälp + lastbil</div>
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="service" value="stadning" class="peer sr-only">
-                <div class="glass rounded-xl p-4 text-center peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 border border-transparent transition">
+                <div class="glass rounded-2xl p-5 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition">
                   <div class="font-medium">Flyttstädning</div>
+                  <div class="text-xs text-gray-400 mt-1">Professionell städ</div>
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="service" value="paket" class="peer sr-only">
-                <div class="glass rounded-xl p-4 text-center peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 border border-transparent transition">
-                  <div class="font-medium">Flytt + Städning</div>
+                <div class="glass rounded-2xl p-5 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition">
+                  <div class="font-medium">Flytt + Städ</div>
+                  <div class="text-xs text-gray-400 mt-1">Paket</div>
                 </div>
               </label>
             </div>
-          </div>
-
-          <!-- Addresses -->
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Från adress *</label>
-              <input type="text" name="from" required placeholder="Gata, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Till adress *</label>
-              <input type="text" name="to" required placeholder="Gata, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+            <div class="flex justify-between mt-8">
+              <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
+              <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
           </div>
 
-          <!-- Date & Size -->
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Önskat flyttdatum *</label>
-              <input type="date" name="date" required class="form-input w-full px-4 py-3 rounded-xl text-white">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Bostadsstorlek (kvm) *</label>
-              <input type="number" name="kvm" required min="10" max="500" placeholder="t.ex. 65" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-            </div>
-          </div>
+          <!-- STEP 3: Adresser -->
+          <div class="form-step hidden" data-step="3">
+            <h3 class="text-xl font-semibold mb-2">Var flyttar du?</h3>
+            <p class="text-gray-400 text-sm mb-6">Fyll i från-adress först</p>
 
-          <!-- FRÅN: bostadstyp, våning, hiss -->
-          <div class="pt-2">
-            <div class="text-sm font-semibold text-cyan-300 mb-3">Från-adress – detaljer *</div>
-            <div class="grid sm:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Bostadstyp *</label>
-                <select name="from_housing_type" required class="form-input w-full px-4 py-3 rounded-xl text-white">
-                  <option value="">Välj</option>
-                  <option value="lagenhet">Lägenhet</option>
-                  <option value="radhus">Radhus</option>
-                  <option value="villa">Villa / Hus</option>
-                </select>
+            <!-- FROM -->
+            <div class="glass rounded-2xl p-5 mb-4">
+              <div class="text-sm font-semibold text-cyan-300 mb-4">Från-adress</div>
+              <div class="grid sm:grid-cols-4 gap-3 mb-4">
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="lagenhet" class="peer sr-only" checked><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Lägenhet</div></label>
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="villa" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Villa</div></label>
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Radhus</div></label>
+                <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Annat</div></label>
               </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Våning *</label>
-                <input type="number" name="from_floor" required min="0" max="30" placeholder="0 = botten" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Hiss *</label>
-                <select name="from_elevator" id="from_elevator" required class="form-input w-full px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize('from')">
-                  <option value="">Välj</option>
-                  <option value="nej">Nej</option>
+              <input type="text" name="from" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3" oninput="checkFromComplete()">
+              <div class="grid sm:grid-cols-3 gap-3">
+                <input type="number" name="kvm" required min="10" placeholder="kvm" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete()">
+                <input type="number" name="from_floor" required min="0" placeholder="Våning" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete()">
+                <select name="from_elevator" required class="form-input px-4 py-3 rounded-xl text-white" onchange="checkFromComplete(); toggleElevatorSize('from')">
+                  <option value="">Hiss?</option>
+                  <option value="nej">Ingen hiss</option>
                   <option value="ja">Ja</option>
                 </select>
               </div>
-            </div>
-            <div id="from-elevator-size-wrap" class="hidden mt-3">
-              <label class="block text-sm font-medium text-gray-300 mb-2">Hiss storlek (från) *</label>
-              <select name="from_elevator_size" id="from_elevator_size" class="form-input w-full px-4 py-3 rounded-xl text-white">
-                <option value="">Välj storlek</option>
-                <option value="liten">Liten</option>
-                <option value="medium">Medium</option>
-                <option value="stor">Stor</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- TILL: bostadstyp, våning, hiss -->
-          <div class="pt-2">
-            <div class="text-sm font-semibold text-cyan-300 mb-3">Till-adress – detaljer *</div>
-            <div class="grid sm:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Bostadstyp *</label>
-                <select name="to_housing_type" required class="form-input w-full px-4 py-3 rounded-xl text-white">
-                  <option value="">Välj</option>
-                  <option value="lagenhet">Lägenhet</option>
-                  <option value="radhus">Radhus</option>
-                  <option value="villa">Villa / Hus</option>
+              <div id="from-elevator-size-wrap" class="hidden mt-3">
+                <select name="from_elevator_size" class="form-input w-full px-4 py-3 rounded-xl text-white">
+                  <option value="">Hiss storlek</option>
+                  <option value="liten">Liten</option>
+                  <option value="medium">Medium</option>
+                  <option value="stor">Stor</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Våning *</label>
-                <input type="number" name="to_floor" required min="0" max="30" placeholder="0 = botten" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+            </div>
+
+            <!-- TO (hidden until from is complete) -->
+            <div id="to-section" class="glass rounded-2xl p-5 hidden">
+              <div class="text-sm font-semibold text-cyan-300 mb-4">Till-adress</div>
+              <div class="grid sm:grid-cols-4 gap-3 mb-4">
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="lagenhet" class="peer sr-only" checked><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Lägenhet</div></label>
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="villa" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Villa</div></label>
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Radhus</div></label>
+                <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center text-sm peer-checked:ring-2 peer-checked:ring-cyan-400">Annat</div></label>
               </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Hiss *</label>
-                <select name="to_elevator" id="to_elevator" required class="form-input w-full px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize('to')">
-                  <option value="">Välj</option>
-                  <option value="nej">Nej</option>
+              <input type="text" name="to" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3">
+              <div class="grid sm:grid-cols-2 gap-3">
+                <input type="number" name="to_floor" required min="0" placeholder="Våning" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500">
+                <select name="to_elevator" required class="form-input px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize('to')">
+                  <option value="">Hiss?</option>
+                  <option value="nej">Ingen hiss</option>
                   <option value="ja">Ja</option>
                 </select>
               </div>
+              <div id="to-elevator-size-wrap" class="hidden mt-3">
+                <select name="to_elevator_size" class="form-input w-full px-4 py-3 rounded-xl text-white">
+                  <option value="">Hiss storlek</option>
+                  <option value="liten">Liten</option>
+                  <option value="medium">Medium</option>
+                  <option value="stor">Stor</option>
+                </select>
+              </div>
             </div>
-            <div id="to-elevator-size-wrap" class="hidden mt-3">
-              <label class="block text-sm font-medium text-gray-300 mb-2">Hiss storlek (till) *</label>
-              <select name="to_elevator_size" id="to_elevator_size" class="form-input w-full px-4 py-3 rounded-xl text-white">
-                <option value="">Välj storlek</option>
-                <option value="liten">Liten</option>
-                <option value="medium">Medium</option>
-                <option value="stor">Stor</option>
-              </select>
+
+            <div class="flex justify-between mt-8">
+              <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
+              <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
           </div>
 
-          <!-- How much is being moved (for accurate pricing) -->
-          <div>
-            <label class="block text-sm font-medium text-gray-300 mb-3">Hur mycket av bohaget ska flyttas? *</label>
-            <div class="space-y-2">
-              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
-                <input type="radio" name="volume" value="few" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
-                <div>
-                  <div class="font-medium text-sm">Bara några möbler</div>
-                  <div class="text-xs text-gray-500">t.ex. säng + garderob + några kartonger</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
-                <input type="radio" name="volume" value="half" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
-                <div>
-                  <div class="font-medium text-sm">Cirka hälften av lägenheten</div>
-                  <div class="text-xs text-gray-500">ungefär 50% av bohaget</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
-                <input type="radio" name="volume" value="most" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
-                <div>
-                  <div class="font-medium text-sm">Nästan allt / hela lägenheten</div>
-                  <div class="text-xs text-gray-500">det mesta eller allt bohag</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl glass hover:bg-white/5 transition">
-                <input type="radio" name="volume" value="unsure" required class="mt-1 accent-cyan-500" onchange="toggleVolumeDesc()">
-                <div>
-                  <div class="font-medium text-sm">Vet inte säkert</div>
-                  <div class="text-xs text-gray-500">behöver hjälp att bedöma</div>
-                </div>
-              </label>
+          <!-- STEP 4: Detaljer + Datum -->
+          <div class="form-step hidden" data-step="4">
+            <h3 class="text-xl font-semibold mb-2">Mer detaljer</h3>
+            <p class="text-gray-400 text-sm mb-6">Hjälper oss ge ett bättre pris</p>
+
+            <div class="glass rounded-2xl p-5 mb-4">
+              <label class="block text-sm text-gray-300 mb-2">När vill du flytta? *</label>
+              <input type="date" name="date" required class="form-input w-full px-4 py-3 rounded-xl text-white mb-4">
+
+              <label class="block text-sm text-gray-300 mb-3">Hur mycket ska flyttas? *</label>
+              <div class="space-y-2">
+                <label class="flex items-center gap-3 glass rounded-xl p-3 cursor-pointer"><input type="radio" name="volume" value="few" required class="accent-cyan-500"><span>Bara några möbler</span></label>
+                <label class="flex items-center gap-3 glass rounded-xl p-3 cursor-pointer"><input type="radio" name="volume" value="half" class="accent-cyan-500"><span>Cirka hälften</span></label>
+                <label class="flex items-center gap-3 glass rounded-xl p-3 cursor-pointer"><input type="radio" name="volume" value="most" class="accent-cyan-500"><span>Nästan allt / Allt</span></label>
+                <label class="flex items-center gap-3 glass rounded-xl p-3 cursor-pointer"><input type="radio" name="volume" value="unsure" class="accent-cyan-500"><span>Vet inte säkert</span></label>
+              </div>
             </div>
 
-            <!-- Mandatory description when partial or unsure -->
-            <div id="volume-desc-wrap" class="mt-4 hidden">
-              <label class="block text-sm font-medium text-gray-300 mb-2">
-                Beskriv vad som ska flyttas *
-              </label>
-              <textarea name="volume_description" id="volume_description" rows="3" 
-                placeholder="Exempel: 1 dubbelsäng, 1 garderob, 1 soffa, ca 15 kartonger..."
-                class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
-              <p class="text-xs text-gray-500 mt-1.5">Ju mer detaljer du ger, desto mer exakt blir ditt fasta pris.</p>
-            </div>
-          </div>
-
-          <!-- Storage / Attic / Basement -->
-          <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Har du förråd / vind / källare?</label>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <select name="has_storage" id="has_storage" class="form-input w-full px-4 py-3 rounded-xl text-white" onchange="toggleStorageSize()">
+            <div class="glass rounded-2xl p-5">
+              <label class="block text-sm text-gray-300 mb-2">Förråd / vind / källare?</label>
+              <select name="has_storage" class="form-input w-full px-4 py-3 rounded-xl text-white mb-3">
                 <option value="nej">Nej</option>
                 <option value="ja">Ja</option>
               </select>
-              <div id="storage-size-wrap" class="hidden">
-                <input type="number" name="storage_kvm" min="1" max="100" placeholder="Storlek i kvm" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-              </div>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" name="heavy" class="accent-cyan-500 w-4 h-4">
+                <span class="text-sm">Tunga lyft (piano, kassaskåp etc.)</span>
+              </label>
+            </div>
+
+            <div class="flex justify-between mt-8">
+              <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
+              <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
           </div>
 
-          <!-- Extra options -->
-          <div>
-            <label class="block text-sm font-medium text-gray-300 mb-3">Tillägg (valfritt)</label>
-            <div class="space-y-4">
+          <!-- STEP 5: Kontakt -->
+          <div class="form-step hidden" data-step="5">
+            <h3 class="text-xl font-semibold mb-2">Vart ska vi skicka offerten?</h3>
+            <p class="text-gray-400 text-sm mb-6">Du får priset direkt på mejlen</p>
 
-              <!-- Packing -->
-              <div>
-                <label class="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" name="packing" id="packing-check" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleExtra('packing')">
-                  <span class="text-sm text-gray-300">Packningshjälp</span>
-                </label>
-                <div id="packing-extra" class="extra-panel mt-3 ml-7 space-y-2">
-                  <p class="text-xs text-gray-500 mb-2">Välj omfattning:</p>
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="packing_scope" value="kok" class="accent-cyan-500">
-                    <span class="text-sm text-gray-300">Endast kök</span>
-                  </label>
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="packing_scope" value="halva" class="accent-cyan-500">
-                    <span class="text-sm text-gray-300">Hälften av hushållet</span>
-                  </label>
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="packing_scope" value="hela" class="accent-cyan-500">
-                    <span class="text-sm text-gray-300">Hela hushållet</span>
-                  </label>
-                </div>
+            <div class="glass rounded-2xl p-5 space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <input type="text" name="name" required placeholder="Namn *" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500">
+                <input type="tel" name="phone" required placeholder="Telefon *" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500">
               </div>
+              <input type="email" name="email" required placeholder="E-post *" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+              <textarea name="message" rows="2" placeholder="Meddelande (valfritt)" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
+            </div>
 
-              <!-- Storage -->
-              <div>
-                <label class="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" name="storage" id="storage-check" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleExtra('storage')">
-                  <span class="text-sm text-gray-300">Tillfällig lagring</span>
-                </label>
-                <div id="storage-extra" class="extra-panel mt-3 ml-7 space-y-3">
-                  <div class="grid sm:grid-cols-2 gap-3">
-                    <div>
-                      <label class="block text-xs text-gray-400 mb-1">Från datum</label>
-                      <input type="date" name="storage_from" class="form-input w-full px-3 py-2 rounded-lg text-white text-sm">
-                    </div>
-                    <div id="storage-to-wrap">
-                      <label class="block text-xs text-gray-400 mb-1">Till datum</label>
-                      <input type="date" name="storage_to" id="storage_to" class="form-input w-full px-3 py-2 rounded-lg text-white text-sm">
-                    </div>
-                  </div>
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="storage_indefinite" id="storage_indefinite" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleIndefinite()">
-                    <span class="text-sm text-gray-300">Tillsvidare (ingen slutdatum)</span>
-                  </label>
-                </div>
-              </div>
-
-              <!-- Heavy lifts -->
-              <div>
-                <label class="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" name="heavy" id="heavy-check" class="w-4 h-4 rounded accent-cyan-500" onchange="toggleExtra('heavy')">
-                  <span class="text-sm text-gray-300">Tunga lyft (över 100 kg)</span>
-                </label>
-                <div id="heavy-extra" class="extra-panel mt-3 ml-7 space-y-3">
-                  <p class="text-xs text-cyan-400/80 mb-1">Tunga lyft = föremål som väger mer än 100 kg (t.ex. piano, kassaskåp, större möbler).</p>
-                  <div>
-                    <label class="block text-xs text-gray-400 mb-1">Vad är det för föremål?</label>
-                    <input type="text" name="heavy_item" placeholder="t.ex. Flygel, kassaskåp, stor soffa..." class="form-input w-full px-3 py-2 rounded-lg text-white text-sm placeholder-gray-500">
-                  </div>
-                  <div>
-                    <label class="block text-xs text-gray-400 mb-1">Ungefärlig vikt (kg)</label>
-                    <input type="number" name="heavy_weight" min="100" placeholder="t.ex. 250" class="form-input w-full px-3 py-2 rounded-lg text-white text-sm placeholder-gray-500">
-                  </div>
-                </div>
-              </div>
-
+            <div class="flex justify-between mt-8">
+              <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
+              <button type="submit" class="btn-primary px-8 py-3 rounded-full font-medium">Få mitt pris →</button>
             </div>
           </div>
 
-          <!-- Contact (required) -->
-          <div class="border-t border-white/10 pt-6 space-y-4">
-            <h3 class="font-semibold text-lg">Dina kontaktuppgifter *</h3>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Namn *</label>
-                <input type="text" name="name" required placeholder="För- och efternamn" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Telefon *</label>
-                <input type="tel" name="phone" required placeholder="07X-XXX XX XX" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-              </div>
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">E-post *</label>
-              <input type="email" name="email" required placeholder="din@email.se" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-300 mb-2">Meddelande (valfritt)</label>
-              <textarea name="message" rows="3" placeholder="Något vi bör veta?" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
-            </div>
-          </div>
-
-          <button type="submit" class="btn-primary w-full py-4 rounded-full text-lg font-semibold shadow-neon flex items-center justify-center gap-2">
-            Skicka & få fast pris på mejl
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          </button>
-
-          <p class="text-xs text-gray-500 text-center">
-            Genom att skicka godkänner du att vi behandlar dina uppgifter för att kunna skicka offert. Ingen spam.
-          </p>
+          <div id="form-message" class="hidden text-center py-4 rounded-xl"></div>
         </form>
 
         <!-- Success message -->
@@ -1367,6 +1286,50 @@
       requestAnimationFrame(updateBoxes);
     }
     updateBoxes();
+
+  
+    let currentStep = 1;
+    const totalSteps = 5;
+
+    function showStep(n) {
+      document.querySelectorAll('.form-step').forEach(el => el.classList.add('hidden'));
+      const step = document.querySelector('.form-step[data-step="' + n + '"]');
+      if (step) step.classList.remove('hidden');
+      document.querySelectorAll('.step-dot').forEach(dot => {
+        const s = parseInt(dot.dataset.step);
+        dot.classList.remove('active', 'done');
+        if (s === n) dot.classList.add('active');
+        else if (s < n) dot.classList.add('done');
+      });
+      currentStep = n;
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps) showStep(currentStep + 1);
+    }
+    function prevStep() {
+      if (currentStep > 1) showStep(currentStep - 1);
+    }
+
+    function checkFromComplete() {
+      const from = document.querySelector('[name="from"]').value;
+      const kvm = document.querySelector('[name="kvm"]').value;
+      const floor = document.querySelector('[name="from_floor"]').value;
+      const elev = document.querySelector('[name="from_elevator"]').value;
+      const toSection = document.getElementById('to-section');
+      if (from && kvm && floor !== '' && elev) {
+        toSection.classList.remove('hidden');
+      }
+    }
+
+    function toggleElevatorSize(which) {
+      const sel = document.querySelector('[name="' + which + '_elevator"]');
+      const wrap = document.getElementById(which + '-elevator-size-wrap');
+      if (sel && wrap) {
+        if (sel.value === 'ja') wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
+      }
+    }
 
   </script>
 </body>
