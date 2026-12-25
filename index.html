@@ -274,39 +274,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-  
-    .address-suggestions {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: #1e293b;
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      border-radius: 12px;
-      margin-top: 4px;
-      max-height: 180px;
-      overflow-y: auto;
-      z-index: 200;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-    .address-suggestions div {
-      padding: 10px 14px;
-      cursor: pointer;
-      font-size: 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-    .address-suggestions div:hover {
-      background: rgba(34, 211, 238, 0.15);
-    }
-    .address-suggestions div:last-child {
-      border-bottom: none;
-    }
-    .address-wrap {
-      position: relative;
-      margin-bottom: 8px;
-      z-index: 20;
-    }
-
   </style>
 </head>
 <body class="text-white antialiased">
@@ -887,7 +854,7 @@
                 </div>
               </label>
             </div>
-            <div class="flex justify-between mt-16 relative z-0">
+            <div class="flex justify-between mt-8">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
@@ -907,7 +874,7 @@
                 <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏘️</div><div class="text-xs">Radhus</div></div></label>
                 <label class="cursor-pointer"><input type="radio" name="from_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏠</div><div class="text-xs">Annat</div></div></label>
               </div>
-              <div class="address-wrap mb-3"><input type="text" name="from" id="from-address" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete(); searchAddress(this, 'from-suggestions')" autocomplete="off"><div id="from-suggestions" class="address-suggestions hidden"></div></div>
+              <input type="text" name="from" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3" oninput="checkFromComplete()">
               <div class="grid sm:grid-cols-3 gap-3">
                 <input type="number" name="kvm" required min="10" placeholder="kvm" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete()">
                 <input type="number" name="from_floor" required min="0" placeholder="Våning" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="checkFromComplete()">
@@ -936,7 +903,7 @@
                 <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="radhus" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏘️</div><div class="text-xs">Radhus</div></div></label>
                 <label class="cursor-pointer"><input type="radio" name="to_housing_type" value="annat" class="peer sr-only"><div class="glass rounded-xl p-3 text-center peer-checked:ring-2 peer-checked:ring-cyan-400 transition"><div class="text-2xl mb-1">🏠</div><div class="text-xs">Annat</div></div></label>
               </div>
-              <div class="address-wrap mb-3"><input type="text" name="to" id="to-address" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" oninput="searchAddress(this, 'to-suggestions')" autocomplete="off"><div id="to-suggestions" class="address-suggestions hidden"></div></div>
+              <input type="text" name="to" required placeholder="Gatuadress, postnr, ort" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 mb-3">
               <div class="grid sm:grid-cols-2 gap-3">
                 <input type="number" name="to_floor" required min="0" placeholder="Våning" class="form-input px-4 py-3 rounded-xl text-white placeholder-gray-500">
                 <select name="to_elevator" required class="form-input px-4 py-3 rounded-xl text-white" onchange="toggleElevatorSize('to')">
@@ -955,7 +922,7 @@
               </div>
             </div>
 
-            <div class="flex justify-between mt-16 relative z-0">
+            <div class="flex justify-between mt-8">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
@@ -1004,7 +971,7 @@
               </div>
             </div>
 
-            <div class="flex justify-between mt-16 relative z-0">
+            <div class="flex justify-between mt-8">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
@@ -1024,7 +991,7 @@
               <textarea name="message" rows="2" placeholder="Meddelande (valfritt)" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
             </div>
 
-            <div class="flex justify-between mt-16 relative z-0">
+            <div class="flex justify-between mt-8">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="submit" class="btn-primary px-8 py-3 rounded-full font-medium">Få mitt pris →</button>
             </div>
