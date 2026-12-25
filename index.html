@@ -286,7 +286,7 @@
       margin-top: 4px;
       max-height: 160px;
       overflow-y: auto;
-      z-index: 100;
+      z-index: 200;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
     .address-suggestions div {
@@ -304,6 +304,7 @@
     .address-wrap {
       position: relative;
       margin-bottom: 8px;
+      z-index: 20;
     }
 
   </style>
@@ -886,7 +887,7 @@
                 </div>
               </label>
             </div>
-            <div class="flex justify-between mt-8">
+            <div class="flex justify-between mt-8 relative z-0">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
@@ -954,7 +955,7 @@
               </div>
             </div>
 
-            <div class="flex justify-between mt-8">
+            <div class="flex justify-between mt-8 relative z-0">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
@@ -1003,7 +1004,7 @@
               </div>
             </div>
 
-            <div class="flex justify-between mt-8">
+            <div class="flex justify-between mt-8 relative z-0">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="button" onclick="nextStep()" class="btn-primary px-8 py-3 rounded-full font-medium">Nästa →</button>
             </div>
@@ -1023,7 +1024,7 @@
               <textarea name="message" rows="2" placeholder="Meddelande (valfritt)" class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
             </div>
 
-            <div class="flex justify-between mt-8">
+            <div class="flex justify-between mt-8 relative z-0">
               <button type="button" onclick="prevStep()" class="px-6 py-3 rounded-full glass">← Tillbaka</button>
               <button type="submit" class="btn-primary px-8 py-3 rounded-full font-medium">Få mitt pris →</button>
             </div>
